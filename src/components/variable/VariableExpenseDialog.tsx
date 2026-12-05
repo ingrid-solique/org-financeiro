@@ -146,7 +146,7 @@ export function VariableExpenseDialog({
             mode="currency"
             currency="BRL"
             locale="pt-BR"
-            min={0.01}
+            min={editing && editing.amount < 0 ? undefined : 0.01}
           />
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

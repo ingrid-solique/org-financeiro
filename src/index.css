@@ -59,8 +59,10 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 
 /* Lista de instâncias (mobile-first: linhas empilhadas) */
 .row-list { display: flex; flex-direction: column; gap: 10px; }
-.expense-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
-.expense-row .info { min-width: 0; }
+.expense-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+/* Mobile first: o texto ocupa a linha toda; as ações descem para a linha de baixo quando não cabem */
+.expense-row .info { min-width: 0; flex: 1 1 160px; }
+.expense-row > div:last-child { margin-left: auto; }
 .expense-row .desc { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .expense-row .meta { font-size: 13px; color: var(--color-text-soft); margin-top: 2px; }
 .expense-row .amount { font-weight: 700; white-space: nowrap; }
@@ -70,6 +72,17 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 
 .empty-state { text-align: center; color: var(--color-text-soft); padding: 48px 16px; }
 .empty-state i { font-size: 36px; display: block; margin-bottom: 12px; color: #c4b5fd; }
+
+/* Botões da barra de ações nunca quebram o rótulo em duas linhas; no celular, menos espaço lateral para caberem */
+.toolbar .p-button { white-space: nowrap; }
+@media (max-width: 767px) { .toolbar .p-button:not(.p-button-icon-only) { padding-left: 0.75rem; padding-right: 0.75rem; } }
+
+/* Formulários: o rótulo fica sempre acima do campo */
+.p-fluid label { display: block; }
+
+/* Mobile: avisos aparecem acima da barra de navegação, sem cobri-la */
+/* (!important porque o PrimeReact define o bottom direto no estilo do elemento) */
+@media (max-width: 767px) { .p-toast.p-toast-bottom-center { bottom: calc(var(--nav-h) + 12px) !important; } }
 
 /* Ação principal fixa no rodapé em telas longas (acima da barra de navegação no mobile) */
 .sticky-actions { position: sticky; bottom: var(--nav-h); z-index: 5; display: flex; gap: 10px; justify-content: flex-end; padding: 12px 16px; margin: 16px -16px 0; background: var(--color-surface); border-top: 1px solid var(--color-border); }

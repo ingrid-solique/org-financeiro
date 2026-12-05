@@ -95,7 +95,7 @@ export function ExpensesPage() {
 
       <div className="toolbar">
         <MonthSelector month={month} onChange={setMonth} />
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Button icon="pi pi-cog" outlined aria-label="Configurar fatura do cartão"
             onClick={() => setSettingsVisible(true)} />
           <Button label="Importar" icon="pi pi-upload" outlined

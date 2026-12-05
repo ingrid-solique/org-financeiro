@@ -195,3 +195,38 @@ export interface ImportBatch {
   rowCount: number;
   total: number;
 }
+
+// ---- Receitas ----
+
+export type IncomeType = 'UNIQUE' | 'RECURRING';
+export type IncomeStatus = 'OVERDUE' | 'UPCOMING' | 'RECEIVED';
+
+export interface IncomeItem {
+  id: number;
+  /** Preenchido quando é uma ocorrência de receita recorrente. */
+  recurringId: number | null;
+  description: string;
+  amount: number;
+  date: string;
+  received: boolean;
+  receivedDate: string | null;
+  status: IncomeStatus;
+}
+
+export interface IncomeList {
+  month: string;
+  items: IncomeItem[];
+  totalReceived: number;
+  totalPending: number;
+}
+
+/** Valores do formulário de receita; a página decide se cria ou edita. */
+export interface IncomeFormValues {
+  type: IncomeType;
+  description: string;
+  amount: number;
+  date: string | null;
+  received: boolean;
+  dayOfMonth: number | null;
+  startMonth: string | null;
+}

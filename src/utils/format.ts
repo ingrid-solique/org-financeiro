@@ -25,6 +25,17 @@ export function monthLabel(ym: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/** Date local -> 'YYYY-MM-DD' (sem passar por UTC). */
+export function toIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+/** 'YYYY-MM-DD' -> Date local. */
+export function fromIsoDate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
 /** '2026-12' -> '12/2026' (exibição) */
 export function monthToDisplay(ym: string): string {
   const [y, m] = ym.split('-');

@@ -52,7 +52,9 @@ export function VariableExpenseRow({ expense, onEdit, onDelete }: VariableExpens
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-        <span className="amount" style={{ color: 'var(--color-out)' }}>{money(expense.amount)}</span>
+        <span className="amount" style={{ color: expense.amount < 0 ? 'var(--color-in)' : 'var(--color-out)' }}>
+          {money(expense.amount)}
+        </span>
         <Button
           icon="pi pi-pencil"
           text rounded size="small"

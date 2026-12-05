@@ -36,7 +36,9 @@ export function ImportGroupCard({ group, categories, categoryId, included, onTog
         <label htmlFor={inputId} style={{ flex: 1, minWidth: 0, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {group.name}
         </label>
-        <span className="amount" style={{ color: 'var(--color-out)', fontWeight: 700 }}>{money(group.total)}</span>
+        <span className="amount" style={{ color: group.total < 0 ? 'var(--color-in)' : 'var(--color-out)', fontWeight: 700 }}>
+          {money(group.total)}
+        </span>
       </div>
 
       <Dropdown
