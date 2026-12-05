@@ -314,3 +314,48 @@ export interface IncomeFormValues {
   dayOfMonth: number | null;
   startMonth: string | null;
 }
+
+// ---- Metas ----
+export type DeadlineStatus = 'ON_TIME' | 'LATE';
+
+export interface GoalAllocation {
+  investmentId: number;
+  investmentName: string;
+  bankName: string | null;
+  /** Quanto do saldo do título conta para a meta (100 = vínculo direto). */
+  percent: number;
+  balance: number;
+  /** Saldo x percentual. */
+  contribution: number;
+  closed: boolean;
+  maturityDate: string | null;
+  availableFrom: string | null;
+  deadlineStatus: DeadlineStatus;
+  daysLate: number;
+}
+
+export interface Goal {
+  id: number;
+  name: string;
+  targetAmount: number;
+  targetDate: string;
+  currentAmount: number;
+  missingAmount: number;
+  /** Pode passar de 100 quando o saldo supera o alvo. */
+  percentDone: number;
+  reached: boolean;
+  /** Todos os títulos vinculados ficam disponíveis até o prazo. */
+  deadlineOk: boolean;
+  allocations: GoalAllocation[];
+}
+
+export interface GoalValues {
+  name: string;
+  targetAmount: number;
+  targetDate: string;
+}
+
+export interface AllocationValues {
+  investmentId: number;
+  percent: number;
+}

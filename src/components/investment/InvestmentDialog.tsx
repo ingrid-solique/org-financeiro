@@ -138,14 +138,14 @@ export function InvestmentDialog({ visible, editing, onHide, onSave, reloadKey, 
             <label htmlFor="inv-grace">Carência até</label>
             <Calendar id="inv-grace" value={graceUntil} dateFormat="dd/mm/yy" showIcon style={FIELD}
               minDate={openedDate} maxDate={maturity ?? undefined}
-              onChange={(e) => setGraceUntil(e.value instanceof Date ? e.value : null)} />
+              onChange={(e) => e.value instanceof Date && setGraceUntil(e.value)} />
           </div>
         )}
         <div>
           <label htmlFor="inv-maturity">Vencimento{liquidity === 'AT_MATURITY' ? '' : ' (opcional)'}</label>
           <div style={{ display: 'flex', gap: 6, ...FIELD }}>
             <Calendar id="inv-maturity" value={maturity} dateFormat="dd/mm/yy" showIcon minDate={openedDate}
-              placeholder="Sem vencimento" onChange={(e) => setMaturity(e.value instanceof Date ? e.value : null)} />
+              placeholder="Sem vencimento" onChange={(e) => e.value instanceof Date && setMaturity(e.value)} />
             {maturity && <Button icon="pi pi-times" text rounded aria-label="Remover vencimento" onClick={() => setMaturity(null)} />}
           </div>
         </div>
