@@ -1,0 +1,71 @@
+import { NavLink, Outlet } from 'react-router-dom';
+
+interface NavEntry {
+  to: string;
+  label: string;
+  icon: string;
+}
+
+const NAV: NavEntry[] = [
+  { to: '/', label: 'Dashboard', icon: 'pi pi-home' },
+  { to: '/fixas', label: 'Fixas', icon: 'pi pi-calendar-check' },
+  { to: '/variaveis', label: 'Variáveis', icon: 'pi pi-credit-card' },
+  { to: '/receitas', label: 'Receitas', icon: 'pi pi-arrow-down-left' },
+  { to: '/investimentos', label: 'Investimentos', icon: 'pi pi-chart-line' },
+];
+
+function NavItems() {
+  return (
+    <>
+      {NAV.map((entry) => (
+        <NavLink
+          key={entry.to}
+          to={entry.to}
+          end={entry.to === '/'}
+          className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+        >
+          <i className={entry.icon} />
+          <span>{entry.label}</span>
+        </NavLink>
+      ))}
+    </>
+  );
+}
+
+export function BottomNav() {
+  return (
+    <nav className="bottom-nav" aria-label="Navegação principal">
+      {NAV.map((entry) => (
+        <NavLink
+          key={entry.to}
+          to={entry.to}
+          end={entry.to === '/'}
+          className={({ isActive }) => (isActive ? 'active' : '')}
+        >
+          <i className={entry.icon} />
+          <span>{entry.label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+export function AppLayout() {
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <i className="pi pi-wallet" />
+          Org Financeiro
+        </div>
+        <NavItems />
+      </aside>
+      <main className="app-main">
+        <div className="app-content">
+          <Outlet />
+        </div>
+      </main>
+      <BottomNav />
+    </div>
+  );
+}
