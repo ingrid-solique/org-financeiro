@@ -25,6 +25,25 @@ export function monthLabel(ym: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+const pct = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** 2.4 -> '2,40%' */
+export function percent(value: number): string {
+  return `${pct.format(value)}%`;
+}
+
+/** Com sinal explícito para ganhos: +R$ 120,00 / -R$ 1,00 */
+export function signedMoney(value: number): string {
+  return `${value > 0 ? '+' : ''}${money(value)}`;
+}
+
+/** Cor semântica: verde ganha, vermelho perde, neutro zero. */
+export function yieldColor(value: number): string {
+  if (value > 0) return 'var(--color-in)';
+  if (value < 0) return 'var(--color-out)';
+  return 'var(--color-text-soft)';
+}
+
 /** Date local -> 'YYYY-MM-DD' (sem passar por UTC). */
 export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;

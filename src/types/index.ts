@@ -196,6 +196,90 @@ export interface ImportBatch {
   total: number;
 }
 
+// ---- Investimentos (renda fixa): título + movimentações ----
+
+export type InvestmentType =
+  'CDB' | 'LCI' | 'LCA' | 'TESOURO_SELIC' | 'TESOURO_IPCA' | 'TESOURO_PREFIXADO' | 'DEBENTURE' | 'POUPANCA' | 'OUTRO';
+export type Liquidity = 'DAILY' | 'AT_MATURITY' | 'GRACE_PERIOD';
+export type Indexer = 'CDI_PERCENT' | 'IPCA_PLUS' | 'PREFIXED' | 'SELIC_PLUS' | 'OTHER';
+export type MovementType = 'INITIAL_DEPOSIT' | 'DEPOSIT' | 'PARTIAL_REDEMPTION' | 'FULL_REDEMPTION' | 'BALANCE_UPDATE';
+
+export interface Investment {
+  id: number;
+  name: string;
+  type: InvestmentType;
+  holderId: number | null;
+  holderName: string | null;
+  bankId: number | null;
+  bankName: string | null;
+  maturityDate: string | null;
+  liquidity: Liquidity;
+  graceUntil: string | null;
+  indexer: Indexer;
+  rate: number | null;
+  openedDate: string;
+  closed: boolean;
+  closedDate: string | null;
+  /** Soma dos aportes: o valor investido original. */
+  totalDeposited: number;
+  totalRedeemed: number;
+  balance: number;
+  lastBalanceUpdate: string | null;
+  /** Saldo + resgatado - aportado. */
+  yieldAmount: number;
+  yieldPercent: number;
+  /** Quando o dinheiro fica disponível (aplicação, fim da carência ou vencimento). */
+  availableFrom: string | null;
+}
+
+export interface Portfolio {
+  items: Investment[];
+  totalDeposited: number;
+  totalBalance: number;
+  totalYield: number;
+  totalYieldPercent: number;
+}
+
+/** Condições contratadas do título (cadastro e edição). */
+/** Titular ou banco: cadastro com só um nome. `inUse` = quantos títulos o usam. */
+export interface RegistryItem {
+  id: number;
+  name: string;
+  inUse: number;
+}
+
+export interface InvestmentTermsValues {
+  name: string;
+  type: InvestmentType;
+  holderId: number | null;
+  bankId: number | null;
+  maturityDate: string | null;
+  liquidity: Liquidity;
+  graceUntil: string | null;
+  indexer: Indexer;
+  rate: number | null;
+}
+
+export interface CreateInvestmentValues extends InvestmentTermsValues {
+  initialAmount: number;
+  initialDate: string;
+}
+
+export interface Movement {
+  id: number;
+  type: MovementType;
+  date: string;
+  amount: number;
+  note: string | null;
+  balanceAfter: number;
+}
+
+export interface MovementValues {
+  type: Exclude<MovementType, 'INITIAL_DEPOSIT'>;
+  date: string;
+  amount: number;
+  note: string | null;
+}
 // ---- Receitas ----
 
 export type IncomeType = 'UNIQUE' | 'RECURRING';
