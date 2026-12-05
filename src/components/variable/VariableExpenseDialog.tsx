@@ -6,6 +6,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Button } from 'primereact/button';
 import { CategoryQuickAdd } from '../CategoryQuickAdd';
+import { sortCategories } from '../../utils/categories';
 import { PaymentMonthField } from '../PaymentMonthField';
 import { shiftMonth } from '../../utils/format';
 import type { Category, Settings, VariableExpense } from '../../types';
@@ -160,7 +161,7 @@ export function VariableExpenseDialog({
           <Dropdown
             id="ve-cat"
             value={categoryId}
-            options={localCategories}
+            options={sortCategories(localCategories)}
             onChange={(e) => setCategoryId(e.value)}
             optionLabel="name"
             optionValue="id"

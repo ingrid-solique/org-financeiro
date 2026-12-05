@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout';
 import { ToastHost } from './components/ToastHost';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExpensesPage } from './pages/ExpensesPage';
+import { ImportPage } from './pages/ImportPage';
 import { IncomesPage } from './pages/IncomesPage';
 import { InvestmentsPage } from './pages/InvestmentsPage';
 
@@ -14,6 +15,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/despesas" element={<ExpensesPage />} />
+          <Route path="/despesas/importar" element={<ImportPage />} />
           <Route path="/receitas" element={<IncomesPage />} />
           <Route path="/investimentos" element={<InvestmentsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -5,6 +5,7 @@ import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { Button } from 'primereact/button';
 import { CategoryQuickAdd } from '../CategoryQuickAdd';
+import { sortCategories } from '../../utils/categories';
 import type { Category, FixedExpenseDefinition } from '../../types';
 
 interface FixedExpenseDialogProps {
@@ -135,7 +136,7 @@ export function FixedExpenseDialog({
           <Dropdown
             id="fe-cat"
             value={categoryId}
-            options={localCategories}
+            options={sortCategories(localCategories)}
             onChange={(e) => setCategoryId(e.value)}
             optionLabel="name"
             optionValue="id"

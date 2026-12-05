@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { MonthSelector } from '../components/MonthSelector';
@@ -25,8 +26,15 @@ async function safely(action: () => Promise<unknown>) {
   try { await action(); } catch { /* toast do interceptor */ }
 }
 
+/** Mês vindo da URL (?month=YYYY-MM), por exemplo após uma importação; inválido cai no mês atual. */
+function initialMonth(param: string | null): string {
+  return param && /^\d{4}-(0[1-9]|1[0-2])$/.test(param) ? param : currentMonth();
+}
+
 export function ExpensesPage() {
-  const [month, setMonth] = useState(currentMonth());
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [month, setMonth] = useState(() => initialMonth(params.get('month')));
   const { list, categories, settings, loading, refresh } = useExpenseList(month);
 
   const [newVisible, setNewVisible] = useState(false);
@@ -90,6 +98,8 @@ export function ExpensesPage() {
         <div style={{ display: 'flex', gap: 8 }}>
           <Button icon="pi pi-cog" outlined aria-label="Configurar fatura do cartão"
             onClick={() => setSettingsVisible(true)} />
+          <Button label="Importar" icon="pi pi-upload" outlined
+            onClick={() => navigate('/despesas/importar')} />
           <Button label="Nova despesa" icon="pi pi-plus" onClick={() => setNewVisible(true)} />
         </div>
       </div>

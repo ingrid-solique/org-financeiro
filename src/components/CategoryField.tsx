@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { Button } from 'primereact/button';
 import { CategoryQuickAdd } from './CategoryQuickAdd';
+import { sortCategories } from '../utils/categories';
 import type { Category } from '../types';
 
 interface CategoryFieldProps {
@@ -9,6 +10,16 @@ interface CategoryFieldProps {
   categories: Category[];
   value: number | null;
   onChange: (id: number | null) => void;
+}
+
+/** Opção do dropdown de categoria: bolinha com a cor + nome. */
+export function categoryItemTemplate(cat: Category) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ width: 10, height: 10, borderRadius: '50%', background: cat.color, flexShrink: 0 }} />
+      {cat.name}
+    </div>
+  );
 }
 
 /** Dropdown de categoria com botão "+" para criar uma nova inline. */
@@ -32,18 +43,13 @@ export function CategoryField({ id, categories, value, onChange }: CategoryField
       <Dropdown
         id={id}
         value={value}
-        options={local}
+        options={sortCategories(local)}
         onChange={(e) => onChange(e.value ?? null)}
         optionLabel="name"
         optionValue="id"
         placeholder="Selecione (opcional)"
         showClear
-        itemTemplate={(cat: Category) => (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', background: cat.color, flexShrink: 0 }} />
-            {cat.name}
-          </div>
-        )}
+        itemTemplate={categoryItemTemplate}
       />
       <CategoryQuickAdd
         visible={quickAdd}

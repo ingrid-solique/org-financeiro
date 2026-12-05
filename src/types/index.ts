@@ -135,3 +135,63 @@ export interface CardInvoice {
   purchases: VariableExpense[];
   byCategory: CategoryTotal[];
 }
+
+// ---- Importação do Nubank ----
+
+export type ImportRowKind = 'PURCHASE' | 'PAYMENT' | 'REFUND';
+export type ImportRowStatus = 'NEW' | 'DUPLICATE' | 'IGNORED' | 'INVALID';
+
+export interface ImportPreviewRow {
+  line: number;
+  date: string | null;
+  title: string;
+  description: string | null;
+  amount: number | null;
+  installmentInfo: string | null;
+  kind: ImportRowKind | null;
+  status: ImportRowStatus;
+  statusReason: string | null;
+  suggestedCategoryId: number | null;
+  suggestedCategoryName: string | null;
+  suggestionSource: 'HISTORY' | 'KEYWORD' | null;
+  paymentMonth: string | null;
+  externalId: string | null;
+}
+
+export interface ImportPreview {
+  fileName: string;
+  paymentMonth: string;
+  rows: ImportPreviewRow[];
+  summary: {
+    newCount: number;
+    duplicateCount: number;
+    ignoredCount: number;
+    invalidCount: number;
+    newTotal: number;
+  };
+}
+
+export interface ConfirmImportRow {
+  date: string;
+  description: string;
+  amount: number;
+  installmentInfo: string | null;
+  categoryId: number | null;
+  paymentMonth: string;
+  externalId: string;
+}
+
+export interface ImportResult {
+  batchId: number | null;
+  imported: number;
+  skippedDuplicates: number;
+  total: number;
+}
+
+export interface ImportBatch {
+  id: number;
+  fileName: string;
+  importedAt: string;
+  rowCount: number;
+  total: number;
+}

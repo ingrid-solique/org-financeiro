@@ -5,14 +5,17 @@ import { displayToMonth, monthToDisplay } from '../utils/format';
 interface PaymentMonthFieldProps {
   id: string;
   label: string;
-  closingDay: number;
+  /** Dia de fechamento, usado no texto de ajuda padrão. */
+  closingDay?: number;
+  /** Substitui o texto de ajuda padrão. */
+  hint?: string;
   /** Valor interno no formato YYYY-MM ('' quando incompleto/inválido). */
   value: string;
   onChange: (yearMonth: string) => void;
 }
 
 /** Campo de mês de pagamento: o usuário digita MM/AAAA, a API recebe YYYY-MM. */
-export function PaymentMonthField({ id, label, closingDay, value, onChange }: PaymentMonthFieldProps) {
+export function PaymentMonthField({ id, label, closingDay, hint, value, onChange }: PaymentMonthFieldProps) {
   const [text, setText] = useState(monthToDisplay(value));
 
   // sincroniza quando o valor muda por fora (ex.: recálculo pela data da compra)
@@ -27,7 +30,7 @@ export function PaymentMonthField({ id, label, closingDay, value, onChange }: Pa
     <div>
       <label htmlFor={id} style={{ display: 'block', marginBottom: 2 }}>{label}</label>
       <p style={{ fontSize: 12, color: 'var(--color-text-soft)', margin: '0 0 4px' }}>
-        Calculado pelo fechamento (dia {closingDay}). Ajuste se necessário.
+        {hint ?? `Calculado pelo fechamento (dia ${closingDay}). Ajuste se necessário.`}
       </p>
       <InputMask
         id={id}
