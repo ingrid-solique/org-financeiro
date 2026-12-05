@@ -3,15 +3,7 @@ import type {
   CreateFixedExpensePayload,
   FixedExpenseDefinition,
   FixedExpenseInstance,
-  FixedExpenseMonthView,
 } from '../types';
-
-export async function getMonthView(month: string): Promise<FixedExpenseMonthView> {
-  const { data } = await http.get<FixedExpenseMonthView>('/fixed-expenses', {
-    params: { month },
-  });
-  return data;
-}
 
 export async function listFixedExpenses(): Promise<FixedExpenseDefinition[]> {
   const { data } = await http.get<FixedExpenseDefinition[]>('/fixed-expenses');

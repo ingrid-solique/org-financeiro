@@ -25,16 +25,113 @@ export interface FixedExpenseInstance {
   paidDate: string | null;
 }
 
-export interface FixedExpenseMonthView {
-  month: string;
-  instances: FixedExpenseInstance[];
-  totalPaid: number;
-  totalPending: number;
-}
-
 export interface CreateFixedExpensePayload {
   description: string;
   amount: number;
   dueDay: number;
   categoryId: number | null;
+}
+
+// ---- Variable Expenses (compras de cartão) ----
+
+export type ExpenseSource = 'MANUAL' | 'NUBANK';
+
+export interface VariableExpense {
+  id: number;
+  date: string;
+  description: string;
+  amount: number;
+  categoryId: number | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  source: ExpenseSource;
+  installmentInfo: string | null;
+  competenceMonth: string;
+  paymentMonth: string;
+  notes: string | null;
+  paid: boolean;
+  paidDate: string | null;
+}
+
+export interface CreateVariableExpensePayload {
+  date: string;
+  description: string;
+  amount: number;
+  categoryId: number | null;
+  installmentInfo: string | null;
+  paymentMonth: string | null;
+  notes: string | null;
+}
+
+// ---- Settings ----
+
+export interface Settings {
+  invoiceClosingDay: number;
+  invoiceDueDay: number;
+}
+
+// ---- Cadastro unificado ----
+
+export type ExpenseType = 'UNIQUE' | 'FIXED' | 'INSTALLMENT';
+
+export interface CreateExpensePayload {
+  type: ExpenseType;
+  description: string;
+  amount: number;
+  date: string;
+  categoryId: number | null;
+  notes: string | null;
+  dueDay: number | null;
+  installments: number | null;
+  equalInstallments: boolean;
+  installmentValues: number[] | null;
+  paymentMonth: string | null;
+}
+
+// ---- Lista unificada do mês ----
+
+export type ExpenseItemKind = 'FIXED' | 'CARD_INVOICE';
+export type ExpenseItemStatus = 'OVERDUE' | 'UPCOMING' | 'PAID';
+
+export interface ExpenseListItem {
+  kind: ExpenseItemKind;
+  key: string;
+  id: number | null;
+  fixedExpenseId: number | null;
+  description: string;
+  categoryName: string | null;
+  amount: number;
+  pendingAmount: number;
+  dueDate: string;
+  paid: boolean;
+  paidDate: string | null;
+  status: ExpenseItemStatus;
+  purchaseCount: number | null;
+}
+
+export interface ExpenseList {
+  month: string;
+  items: ExpenseListItem[];
+  totalPaid: number;
+  totalPending: number;
+}
+
+// ---- Fatura do cartão ----
+
+export interface CategoryTotal {
+  categoryId: number | null;
+  categoryName: string;
+  categoryColor: string;
+  total: number;
+}
+
+export interface CardInvoice {
+  month: string;
+  dueDate: string;
+  total: number;
+  pendingTotal: number;
+  paid: boolean;
+  paidDate: string | null;
+  purchases: VariableExpense[];
+  byCategory: CategoryTotal[];
 }

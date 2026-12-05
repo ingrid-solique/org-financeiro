@@ -25,6 +25,22 @@ export function monthLabel(ym: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/** '2026-12' -> '12/2026' (exibição) */
+export function monthToDisplay(ym: string): string {
+  const [y, m] = ym.split('-');
+  return y && m ? `${m}/${y}` : '';
+}
+
+/** '12/2026' -> '2026-12'; retorna null se incompleto ou inválido */
+export function displayToMonth(text: string): string | null {
+  const match = /^(\d{2})\/(\d{4})$/.exec(text);
+  if (!match) return null;
+  const month = Number(match[1]);
+  const year = Number(match[2]);
+  if (month < 1 || month > 12 || year < 2000 || year > 2200) return null;
+  return `${match[2]}-${match[1]}`;
+}
+
 export function shiftMonth(ym: string, delta: number): string {
   const [y, m] = ym.split('-').map(Number);
   const date = new Date(y, m - 1 + delta, 1);

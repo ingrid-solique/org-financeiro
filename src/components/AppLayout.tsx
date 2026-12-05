@@ -8,8 +8,7 @@ interface NavEntry {
 
 const NAV: NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: 'pi pi-home' },
-  { to: '/fixas', label: 'Fixas', icon: 'pi pi-calendar-check' },
-  { to: '/variaveis', label: 'Variáveis', icon: 'pi pi-credit-card' },
+  { to: '/despesas', label: 'Despesas', icon: 'pi pi-credit-card' },
   { to: '/receitas', label: 'Receitas', icon: 'pi pi-arrow-down-left' },
   { to: '/investimentos', label: 'Investimentos', icon: 'pi pi-chart-line' },
 ];
