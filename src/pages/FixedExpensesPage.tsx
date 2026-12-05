@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { MonthSelector } from '../components/MonthSelector';
 import { InstanceRow } from '../components/fixed/InstanceRow';
 import { FixedExpenseDialog } from '../components/fixed/FixedExpenseDialog';
-import { ManageDefinitionsDialog } from '../components/fixed/ManageDefinitionsDialog';
-import { getMonthView, listFixedExpenses, markInstancePaid, createFixedExpense, updateFixedExpense, deleteFixedExpense } from '../api/fixedExpenses';
+import {
+  getMonthView,
+  listFixedExpenses,
+  markInstancePaid,
+  createFixedExpense,
+  updateFixedExpense,
+  deleteFixedExpense,
+} from '../api/fixedExpenses';
 import { listCategories } from '../api/categories';
 import { notify } from '../components/ToastHost';
 import { currentMonth, money } from '../utils/format';
@@ -21,10 +28,8 @@ export function FixedExpensesPage() {
   const [definitions, setDefinitions] = useState<FixedExpenseDefinition[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [formVisible, setFormVisible] = useState(false);
   const [editing, setEditing] = useState<FixedExpenseDefinition | null>(null);
-  const [manageVisible, setManageVisible] = useState(false);
 
   const refresh = useCallback(async (m: string) => {
     setLoading(true);
@@ -42,26 +47,44 @@ export function FixedExpensesPage() {
     }
   }, []);
 
-  useEffect(() => {
-    refresh(month);
-  }, [month, refresh]);
+  useEffect(() => { refresh(month); }, [month, refresh]);
 
   async function togglePaid(instance: FixedExpenseInstance) {
     try {
       const updated = await markInstancePaid(instance.id, !instance.paid);
       setView((v) =>
-        v
-          ? { ...v, instances: v.instances.map((i) => (i.id === updated.id ? { ...i, ...updated } : i)) }
-          : v,
+        v ? { ...v, instances: v.instances.map((i) => (i.id === updated.id ? { ...i, ...updated } : i)) } : v,
       );
       notify({
         severity: 'success',
         summary: updated.paid ? 'Marcada como paga' : 'Pagamento desfeito',
         detail: instance.description,
       });
-    } catch {
-      /* toast já exibido pelo interceptor */
-    }
+    } catch { /* interceptor já notificou */ }
+  }
+
+  function editFromInstance(instance: FixedExpenseInstance) {
+    const def = definitions.find((d) => d.id === instance.fixedExpenseId) ?? null;
+    setEditing(def);
+    setFormVisible(true);
+  }
+
+  function deleteFromInstance(instance: FixedExpenseInstance) {
+    const def = definitions.find((d) => d.id === instance.fixedExpenseId);
+    if (!def) return;
+    confirmDialog({
+      message: `Excluir "${def.description}"? As instâncias geradas também serão removidas.`,
+      header: 'Confirmar exclusão',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Excluir',
+      rejectLabel: 'Cancelar',
+      acceptClassName: 'p-button-danger',
+      accept: async () => {
+        await deleteFixedExpense(def.id);
+        notify({ severity: 'info', summary: 'Excluída', detail: def.description });
+        await refresh(month);
+      },
+    });
   }
 
   async function saveDefinition(payload: {
@@ -80,30 +103,21 @@ export function FixedExpensesPage() {
     await refresh(month);
   }
 
-  async function removeDefinition(def: FixedExpenseDefinition) {
-    if (!window.confirm(`Excluir "${def.description}"? As instâncias do mês também serão removidas.`)) return;
-    await deleteFixedExpense(def.id);
-    notify({ severity: 'info', summary: 'Despesa fixa excluída', detail: def.description });
-    await refresh(month);
-  }
-
   const total = (view?.totalPaid ?? 0) + (view?.totalPending ?? 0);
 
   return (
     <section>
+      <ConfirmDialog />
       <h1 className="page-title">Despesas fixas</h1>
       <p className="page-sub">Recorrentes do mês: vencimento e status de pagamento</p>
 
       <div className="toolbar">
         <MonthSelector month={month} onChange={setMonth} />
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Button label="Gerenciar" icon="pi pi-list" outlined size="small" onClick={() => setManageVisible(true)} />
-          <Button
-            label="Nova fixa"
-            icon="pi pi-plus"
-            onClick={() => { setEditing(null); setFormVisible(true); }}
-          />
-        </div>
+        <Button
+          label="Nova fixa"
+          icon="pi pi-plus"
+          onClick={() => { setEditing(null); setFormVisible(true); }}
+        />
       </div>
 
       <div className="summary-strip">
@@ -126,14 +140,24 @@ export function FixedExpensesPage() {
       ) : view && view.instances.length > 0 ? (
         <div className="row-list">
           {view.instances.map((instance) => (
-            <InstanceRow key={instance.id} instance={instance} onTogglePaid={togglePaid} />
+            <InstanceRow
+              key={instance.id}
+              instance={instance}
+              onTogglePaid={togglePaid}
+              onEdit={editFromInstance}
+              onDelete={deleteFromInstance}
+            />
           ))}
         </div>
       ) : (
         <div className="empty-state card">
           <i className="pi pi-calendar" />
           <p>Nenhuma despesa fixa neste mês.</p>
-          <Button label="Cadastrar a primeira" size="small" onClick={() => { setEditing(null); setFormVisible(true); }} />
+          <Button
+            label="Cadastrar a primeira"
+            size="small"
+            onClick={() => { setEditing(null); setFormVisible(true); }}
+          />
         </div>
       )}
 
@@ -143,14 +167,6 @@ export function FixedExpensesPage() {
         categories={categories}
         onHide={() => setFormVisible(false)}
         onSave={saveDefinition}
-      />
-
-      <ManageDefinitionsDialog
-        visible={manageVisible}
-        definitions={definitions}
-        onHide={() => setManageVisible(false)}
-        onEdit={(def) => { setEditing(def); setManageVisible(false); setFormVisible(true); }}
-        onDelete={removeDefinition}
       />
     </section>
   );
