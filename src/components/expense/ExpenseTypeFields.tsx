@@ -1,5 +1,4 @@
 import { InputNumber } from 'primereact/inputnumber';
-import { Calendar } from 'primereact/calendar';
 import { InstallmentFields } from './InstallmentFields';
 import type { ExpenseType } from '../../types';
 
@@ -7,8 +6,6 @@ interface ExpenseTypeFieldsProps {
   type: ExpenseType;
   amount: number | null;
   onAmountChange: (v: number | null) => void;
-  date: Date;
-  onDateChange: (d: Date) => void;
   dueDay: number | null;
   onDueDayChange: (v: number | null) => void;
   installments: number | null;
@@ -25,7 +22,7 @@ const AMOUNT_LABEL: Record<ExpenseType, string> = {
   INSTALLMENT: 'Valor total (R$)',
 };
 
-/** Campos que mudam conforme o tipo de despesa: valor, data, vencimento e parcelas. */
+/** Campos que mudam conforme o tipo de despesa: valor, dia do vencimento (fixa) e parcelas. */
 export function ExpenseTypeFields(p: ExpenseTypeFieldsProps) {
   return (
     <>
@@ -40,20 +37,6 @@ export function ExpenseTypeFields(p: ExpenseTypeFieldsProps) {
         />
       </div>
 
-      {p.type !== 'FIXED' && (
-        <div>
-          <label htmlFor="etf-date">Data da compra</label>
-          <Calendar
-            id="etf-date"
-            value={p.date}
-            onChange={(e) => e.value instanceof Date && p.onDateChange(e.value)}
-            dateFormat="dd/mm/yy"
-            showIcon
-            maxDate={new Date()}
-            style={{ marginTop: 4 }}
-          />
-        </div>
-      )}
 
       {p.type === 'FIXED' && (
         <div>

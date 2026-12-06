@@ -4,10 +4,12 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { ExpenseTypeSelector } from './ExpenseTypeSelector';
 import { ExpenseTypeFields } from './ExpenseTypeFields';
+import { PaymentFields } from './PaymentFields';
 import { CategoryField } from '../CategoryField';
-import { PaymentMonthField } from '../PaymentMonthField';
-import { shiftMonth } from '../../utils/format';
-import type { Category, CreateExpensePayload, ExpenseType, Settings } from '../../types';
+import { PaymentMethodField } from '../PaymentMethodField';
+import { shiftMonth, toIsoDate } from '../../utils/format';
+import { METHODS_BY_TYPE, methodFor } from '../../utils/paymentMethods';
+import type { Category, CreateExpensePayload, ExpenseType, PaymentMethod, Settings } from '../../types';
 
 interface ExpenseDialogProps {
   visible: boolean;
@@ -17,18 +19,24 @@ interface ExpenseDialogProps {
   onSave: (payload: CreateExpensePayload) => Promise<void>;
 }
 
-function toIso(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
+/** Mês da fatura pela regra de fechamento (mesma regra do servidor). */
 function calcPayment(date: Date, closingDay: number) {
   const base = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   return date.getDate() <= closingDay ? shiftMonth(base, 1) : shiftMonth(base, 2);
 }
 
+function nextMonth(date: Date) {
+  const d = new Date(date);
+  d.setMonth(d.getMonth() + 1);
+  return d;
+}
+
 export function ExpenseDialog({ visible, categories, settings, onHide, onSave }: ExpenseDialogProps) {
   const [type, setType] = useState<ExpenseType>('UNIQUE');
+  const [method, setMethod] = useState<PaymentMethod>('PIX');
   const [date, setDate] = useState<Date>(new Date());
+  const [paid, setPaid] = useState(true);
+  const [firstDue, setFirstDue] = useState<Date>(nextMonth(new Date()));
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -39,40 +47,51 @@ export function ExpenseDialog({ visible, categories, settings, onHide, onSave }:
   const [installmentValues, setInstallmentValues] = useState<number[]>([]);
   const [paymentMonth, setPaymentMonth] = useState('');
   const [saving, setSaving] = useState(false);
+  const closingDay = settings?.invoiceClosingDay ?? 25;
 
   useEffect(() => {
-    if (visible) setPaymentMonth(calcPayment(date, settings?.invoiceClosingDay ?? 25));
-  }, [date, settings, visible]);
+    if (visible) setPaymentMonth(calcPayment(date, closingDay));
+  }, [date, closingDay, visible]);
 
   useEffect(() => {
     if (!visible) return;
-    setType('UNIQUE'); setDate(new Date()); setDescription(''); setAmount(null);
-    setCategoryId(null); setNotes(''); setDueDay(5); setInstallments(2);
-    setEqualInstallments(true); setInstallmentValues([]);
+    const today = new Date();
+    setType('UNIQUE'); setMethod('PIX'); setDate(today); setPaid(true); setFirstDue(nextMonth(today));
+    setDescription(''); setAmount(null); setCategoryId(null); setNotes(''); setDueDay(5);
+    setInstallments(2); setEqualInstallments(true); setInstallmentValues([]);
   }, [visible]);
 
-  const closingDay = settings?.invoiceClosingDay ?? 25;
+  function changeType(next: ExpenseType) {
+    setType(next);
+    setMethod((current) => methodFor(next, current));
+  }
+
+  function changeDate(next: Date) {
+    setDate(next);
+    if (firstDue < next) setFirstDue(nextMonth(next));
+  }
+
+  const isCard = method === 'CREDIT_CARD';
   const canSubmit = !!description.trim() && !!amount
-    && (type === 'FIXED' || !!paymentMonth)
     && (type !== 'FIXED' || !!dueDay)
-    && (type !== 'INSTALLMENT' || (!!installments && installments >= 2));
+    && (type !== 'INSTALLMENT' || (!!installments && installments >= 2))
+    && (!isCard || type === 'FIXED' || !!paymentMonth);
 
   async function submit() {
     if (!canSubmit || !amount) return;
     setSaving(true);
     try {
       await onSave({
-        type,
-        description: description.trim(),
-        amount,
-        date: toIso(date),
-        categoryId,
+        type, description: description.trim(), amount, date: toIsoDate(date), categoryId,
         notes: notes.trim() || null,
         dueDay: type === 'FIXED' ? dueDay : null,
         installments: type === 'INSTALLMENT' ? installments : null,
         equalInstallments,
         installmentValues: type === 'INSTALLMENT' && !equalInstallments ? installmentValues : null,
-        paymentMonth: type !== 'FIXED' ? (paymentMonth || null) : null,
+        paymentMonth: isCard && type !== 'FIXED' ? paymentMonth || null : null,
+        paymentMethod: method,
+        firstDueDate: method === 'STORE_CREDIT' ? toIsoDate(firstDue) : null,
+        paid: type === 'UNIQUE' && !isCard && paid && date <= new Date(),
       });
       onHide();
     } finally {
@@ -81,63 +100,34 @@ export function ExpenseDialog({ visible, categories, settings, onHide, onSave }:
   }
 
   return (
-    <Dialog
-      header="Nova despesa"
-      visible={visible}
-      onHide={onHide}
-      style={{ width: 'min(480px, 96vw)' }}
-      modal
-      footer={
-        <>
-          <Button label="Cancelar" text onClick={onHide} />
-          <Button label="Salvar" loading={saving} disabled={!canSubmit} onClick={submit} />
-        </>
-      }
-    >
+    <Dialog header="Nova despesa" visible={visible} onHide={onHide} style={{ width: 'min(480px, 96vw)' }} modal
+      footer={<>
+        <Button label="Cancelar" text onClick={onHide} />
+        <Button label="Salvar" loading={saving} disabled={!canSubmit} onClick={submit} />
+      </>}>
       <div className="p-fluid" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <ExpenseTypeSelector value={type} onChange={setType} />
-
+        <ExpenseTypeSelector value={type} onChange={changeType} />
         <div>
           <label htmlFor="ed-desc">Descrição</label>
-          <InputText
-            id="ed-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ex: Supermercado"
-            style={{ marginTop: 4 }}
-          />
+          <InputText id="ed-desc" value={description} onChange={(e) => setDescription(e.target.value)}
+            placeholder="Ex: Supermercado" style={{ marginTop: 4 }} />
         </div>
-
+        <PaymentMethodField id="ed-method" value={method} options={METHODS_BY_TYPE[type]} onChange={setMethod} />
         <ExpenseTypeFields
           type={type}
           amount={amount} onAmountChange={setAmount}
-          date={date} onDateChange={setDate}
           dueDay={dueDay} onDueDayChange={setDueDay}
           installments={installments} onInstallmentsChange={setInstallments}
           equalInstallments={equalInstallments} onEqualChange={setEqualInstallments}
           installmentValues={installmentValues} onValuesChange={setInstallmentValues}
         />
-
+        <PaymentFields type={type} method={method} date={date} onDateChange={changeDate}
+          paid={paid} onPaidChange={setPaid} firstDue={firstDue} onFirstDueChange={setFirstDue}
+          paymentMonth={paymentMonth} onPaymentMonthChange={setPaymentMonth} closingDay={closingDay} />
         <CategoryField id="ed-cat" categories={categories} value={categoryId} onChange={setCategoryId} />
-
-        {type !== 'FIXED' && (
-          <PaymentMonthField
-            id="ed-pay"
-            label={`Mês de pagamento${type === 'INSTALLMENT' ? ' (1ª parcela)' : ''}`}
-            closingDay={closingDay}
-            value={paymentMonth}
-            onChange={setPaymentMonth}
-          />
-        )}
-
         <div>
           <label htmlFor="ed-notes">Observações (opcional)</label>
-          <InputText
-            id="ed-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            style={{ marginTop: 4 }}
-          />
+          <InputText id="ed-notes" value={notes} onChange={(e) => setNotes(e.target.value)} style={{ marginTop: 4 }} />
         </div>
       </div>
     </Dialog>

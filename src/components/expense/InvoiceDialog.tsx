@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { CategoryTotals } from './CategoryTotals';
 import { VariableExpenseRow } from '../variable/VariableExpenseRow';
+import { InstanceRow } from '../fixed/InstanceRow';
 import { getCardInvoice } from '../../api/expenseList';
 import { formatDate, money, monthLabel } from '../../utils/format';
-import type { CardInvoice, VariableExpense } from '../../types';
+import type { CardInvoice, FixedExpenseInstance, VariableExpense } from '../../types';
 
 interface InvoiceDialogProps {
   visible: boolean;
@@ -15,10 +16,12 @@ interface InvoiceDialogProps {
   onHide: () => void;
   onEditPurchase: (purchase: VariableExpense) => void;
   onDeletePurchase: (purchase: VariableExpense) => void;
+  onEditFixed: (charge: FixedExpenseInstance) => void;
+  onDeleteFixed: (charge: FixedExpenseInstance) => void;
 }
 
 export function InvoiceDialog({
-  visible, month, version, onHide, onEditPurchase, onDeletePurchase,
+  visible, month, version, onHide, onEditPurchase, onDeletePurchase, onEditFixed, onDeleteFixed,
 }: InvoiceDialogProps) {
   const [invoice, setInvoice] = useState<CardInvoice | null>(null);
 
@@ -62,6 +65,18 @@ export function InvoiceDialog({
 
           <CategoryTotals items={invoice.byCategory} />
 
+          {invoice.fixedCharges.length > 0 && (
+            <div>
+              <div className="summary-label" style={{ marginBottom: 8 }}>
+                Fixas no cartão ({invoice.fixedCharges.length})
+              </div>
+              <div className="row-list">
+                {invoice.fixedCharges.map((charge) => (
+                  <InstanceRow key={charge.id} instance={charge} onEdit={onEditFixed} onDelete={onDeleteFixed} />
+                ))}
+              </div>
+            </div>
+          )}
           <div>
             <div className="summary-label" style={{ marginBottom: 8 }}>
               Compras ({invoice.purchases.length})

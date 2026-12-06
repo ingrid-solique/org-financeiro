@@ -12,6 +12,7 @@ import { FixedDeleteDialog } from '../components/fixed/FixedDeleteDialog';
 import { FixedExpenseDialog } from '../components/fixed/FixedExpenseDialog';
 import { VariableExpenseDialog } from '../components/variable/VariableExpenseDialog';
 import { useExpenseList } from '../hooks/useExpenseList';
+import { usePurchaseActions } from '../hooks/usePurchaseActions';
 import { createExpense } from '../api/expenses';
 import { setCardInvoicePaid } from '../api/expenseList';
 import { deleteFixedExpense, listFixedExpenses, markInstancePaid, updateFixedExpense } from '../api/fixedExpenses';
@@ -51,6 +52,7 @@ export function ExpensesPage() {
   const [editFixed, setEditFixed] = useState<FixedExpenseDefinition | null>(null);
   const [editPurchase, setEditPurchase] = useState<VariableExpense | null>(null);
   const [deletingFixed, setDeletingFixed] = useState<FixedExpenseInstance | null>(null);
+  const purchaseActions = usePurchaseActions(month, reload, setEditPurchase);
 
   async function reload() {
     await refresh();
@@ -89,7 +91,7 @@ export function ExpensesPage() {
   });
 
   async function removeFixed(i: FixedExpenseInstance, scope: FixedDeleteScope) {
-    await deleteFixedExpense(i.fixedExpenseId, scope, month);
+    await deleteFixedExpense(i.fixedExpenseId, scope, i.month ?? month);
     notify({ severity: 'info', summary: DELETED_MESSAGE[scope], detail: i.description });
     await reload();
   }
@@ -118,7 +120,8 @@ export function ExpensesPage() {
 
       <ExpenseListView
         list={list} loading={loading}
-        onTogglePaid={toggleFixed} onEdit={startEditFixed} onDelete={setDeletingFixed}
+        fixedActions={{ onTogglePaid: toggleFixed, onEdit: startEditFixed, onDelete: setDeletingFixed }}
+        purchaseActions={purchaseActions}
         onToggleInvoice={toggleInvoice} onOpenInvoice={() => setInvoiceVisible(true)}
         onNew={() => setNewVisible(true)}
       />
@@ -131,9 +134,10 @@ export function ExpensesPage() {
 
       <InvoiceDialog visible={invoiceVisible} month={month} version={invoiceVersion}
         onHide={() => setInvoiceVisible(false)}
-        onEditPurchase={setEditPurchase} onDeletePurchase={deletePurchase} />
+        onEditPurchase={setEditPurchase} onDeletePurchase={deletePurchase}
+        onEditFixed={startEditFixed} onDeleteFixed={setDeletingFixed} />
 
-      <FixedDeleteDialog instance={deletingFixed} month={month}
+      <FixedDeleteDialog instance={deletingFixed} month={deletingFixed?.month ?? month}
         onHide={() => setDeletingFixed(null)} onConfirm={removeFixed} />
       <FixedExpenseDialog visible={!!editFixed} editing={editFixed} categories={categories}
         onHide={() => setEditFixed(null)}
@@ -149,10 +153,8 @@ export function ExpensesPage() {
         onHide={() => setEditPurchase(null)}
         onSave={async (payload) => {
           if (!editPurchase) return;
-          await updateVariableExpense(editPurchase.id, {
-            ...payload, paymentMonth: payload.paymentMonth ?? editPurchase.paymentMonth,
-          });
-          notify({ severity: 'success', summary: 'Compra salva' });
+          await updateVariableExpense(editPurchase.id, payload);
+          notify({ severity: 'success', summary: 'Despesa salva' });
           await reload();
         }} />
     </section>

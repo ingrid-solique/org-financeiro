@@ -3,18 +3,24 @@ import { InstanceRow } from '../fixed/InstanceRow';
 import { InvoiceRow } from './InvoiceRow';
 import type { ExpenseList, ExpenseListItem, FixedExpenseInstance } from '../../types';
 
+/** Ações de uma linha com vencimento (fixa ou despesa fora do cartão). */
+export interface RowActions {
+  onTogglePaid: (row: FixedExpenseInstance) => void;
+  onEdit: (row: FixedExpenseInstance) => void;
+  onDelete: (row: FixedExpenseInstance) => void;
+}
+
 interface ExpenseListViewProps {
   list: ExpenseList | null;
   loading: boolean;
-  onTogglePaid: (instance: FixedExpenseInstance) => void;
-  onEdit: (instance: FixedExpenseInstance) => void;
-  onDelete: (instance: FixedExpenseInstance) => void;
+  fixedActions: RowActions;
+  purchaseActions: RowActions;
   onToggleInvoice: (item: ExpenseListItem) => void;
   onOpenInvoice: (item: ExpenseListItem) => void;
   onNew: () => void;
 }
 
-function toInstance(item: ExpenseListItem): FixedExpenseInstance {
+function toRow(item: ExpenseListItem): FixedExpenseInstance {
   return {
     id: item.id ?? 0,
     fixedExpenseId: item.fixedExpenseId ?? 0,
@@ -24,6 +30,7 @@ function toInstance(item: ExpenseListItem): FixedExpenseInstance {
     dueDate: item.dueDate,
     paid: item.paid,
     paidDate: item.paidDate,
+    paymentMethod: item.paymentMethod,
   };
 }
 
@@ -34,7 +41,6 @@ export function ExpenseListView(props: ExpenseListViewProps) {
   if (loading) {
     return <p style={{ color: 'var(--color-text-soft)', textAlign: 'center', padding: 32 }}>Carregando…</p>;
   }
-
   if (!list || list.items.length === 0) {
     return (
       <div className="empty-state card">
@@ -47,15 +53,13 @@ export function ExpenseListView(props: ExpenseListViewProps) {
 
   return (
     <div className="row-list">
-      {list.items.map((item) =>
-        item.kind === 'CARD_INVOICE' ? (
-          <InvoiceRow key={item.key} item={item}
-            onTogglePaid={props.onToggleInvoice} onOpen={props.onOpenInvoice} />
-        ) : (
-          <InstanceRow key={item.key} instance={toInstance(item)}
-            onTogglePaid={props.onTogglePaid} onEdit={props.onEdit} onDelete={props.onDelete} />
-        ),
-      )}
+      {list.items.map((item) => {
+        if (item.kind === 'CARD_INVOICE') {
+          return <InvoiceRow key={item.key} item={item} onTogglePaid={props.onToggleInvoice} onOpen={props.onOpenInvoice} />;
+        }
+        const actions = item.kind === 'PURCHASE' ? props.purchaseActions : props.fixedActions;
+        return <InstanceRow key={item.key} instance={toRow(item)} installmentInfo={item.installmentInfo} {...actions} />;
+      })}
     </div>
   );
 }

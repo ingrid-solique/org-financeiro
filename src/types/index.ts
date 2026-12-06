@@ -1,3 +1,6 @@
+/** Forma de pagamento. Só o cartão entra na fatura; as demais vencem numa data própria. */
+export type PaymentMethod = 'CASH' | 'PIX' | 'CREDIT_CARD' | 'STORE_CREDIT';
+
 export interface Category {
   id: number;
   name: string;
@@ -16,6 +19,7 @@ export interface FixedExpenseDefinition {
   startMonth: string;
   /** Último mês com ocorrência; null = sem fim. */
   endMonth: string | null;
+  paymentMethod: PaymentMethod;
 }
 
 /** Exclusão de despesa fixa: só a ocorrência, dela em diante (mantém histórico) ou tudo. */
@@ -30,6 +34,11 @@ export interface FixedExpenseInstance {
   dueDate: string;
   paid: boolean;
   paidDate: string | null;
+  paymentMethod?: PaymentMethod;
+  /** Mês da ocorrência ('YYYY-MM'). */
+  month?: string;
+  /** Fatura em que cai, quando a fixa é no cartão. */
+  invoiceMonth?: string | null;
 }
 
 export interface CreateFixedExpensePayload {
@@ -37,6 +46,7 @@ export interface CreateFixedExpensePayload {
   amount: number;
   dueDay: number;
   categoryId: number | null;
+  paymentMethod?: PaymentMethod;
 }
 
 // ---- Variable Expenses (compras de cartão) ----
@@ -58,6 +68,9 @@ export interface VariableExpense {
   notes: string | null;
   paid: boolean;
   paidDate: string | null;
+  paymentMethod: PaymentMethod;
+  /** Vencimento fora do cartão; null no cartão. */
+  dueDate: string | null;
 }
 
 export interface CreateVariableExpensePayload {
@@ -66,8 +79,11 @@ export interface CreateVariableExpensePayload {
   amount: number;
   categoryId: number | null;
   installmentInfo: string | null;
+  /** Cartão: mês da fatura (vazio = regra de fechamento). */
   paymentMonth: string | null;
   notes: string | null;
+  paymentMethod?: PaymentMethod;
+  dueDate?: string | null;
 }
 
 // ---- Settings ----
@@ -93,11 +109,16 @@ export interface CreateExpensePayload {
   equalInstallments: boolean;
   installmentValues: number[] | null;
   paymentMonth: string | null;
+  paymentMethod: PaymentMethod;
+  /** Crediário: vencimento da 1ª parcela. */
+  firstDueDate: string | null;
+  /** Única fora do cartão já paga. */
+  paid: boolean;
 }
 
 // ---- Lista unificada do mês ----
 
-export type ExpenseItemKind = 'FIXED' | 'CARD_INVOICE';
+export type ExpenseItemKind = 'FIXED' | 'PURCHASE' | 'CARD_INVOICE';
 export type ExpenseItemStatus = 'OVERDUE' | 'UPCOMING' | 'PAID';
 
 export interface ExpenseListItem {
@@ -114,6 +135,9 @@ export interface ExpenseListItem {
   paidDate: string | null;
   status: ExpenseItemStatus;
   purchaseCount: number | null;
+  paymentMethod: PaymentMethod;
+  /** Parcela do crediário, ex.: '2/5'. */
+  installmentInfo: string | null;
 }
 
 export interface ExpenseList {
@@ -140,6 +164,8 @@ export interface CardInvoice {
   paid: boolean;
   paidDate: string | null;
   purchases: VariableExpense[];
+  /** Ocorrências de despesas fixas no cartão que caem nesta fatura. */
+  fixedCharges: FixedExpenseInstance[];
   byCategory: CategoryTotal[];
 }
 

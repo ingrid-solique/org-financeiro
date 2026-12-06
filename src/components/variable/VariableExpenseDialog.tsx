@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
-import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Button } from 'primereact/button';
-import { CategoryQuickAdd } from '../CategoryQuickAdd';
-import { sortCategories } from '../../utils/categories';
+import { CategoryField } from '../CategoryField';
+import { PaymentMethodField } from '../PaymentMethodField';
 import { PaymentMonthField } from '../PaymentMonthField';
-import { shiftMonth } from '../../utils/format';
-import type { Category, Settings, VariableExpense } from '../../types';
+import { fromIsoDate, shiftMonth, toIsoDate } from '../../utils/format';
+import type { Category, CreateVariableExpensePayload, PaymentMethod, Settings, VariableExpense } from '../../types';
 
 interface VariableExpenseDialogProps {
   visible: boolean;
@@ -17,84 +16,62 @@ interface VariableExpenseDialogProps {
   categories: Category[];
   settings: Settings | null;
   onHide: () => void;
-  onSave: (payload: {
-    date: string;
-    description: string;
-    amount: number;
-    categoryId: number | null;
-    installmentInfo: string | null;
-    paymentMonth: string | null;
-    notes: string | null;
-  }) => Promise<void>;
+  onSave: (payload: CreateVariableExpensePayload) => Promise<void>;
 }
 
-function toIso(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+const ALL_METHODS: PaymentMethod[] = ['PIX', 'CASH', 'CREDIT_CARD', 'STORE_CREDIT'];
+const FIELD = { marginTop: 4 } as const;
 
 function calcPaymentMonth(date: Date, closingDay: number): string {
-  const day = date.getDate();
   const base = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  return day <= closingDay ? shiftMonth(base, 1) : shiftMonth(base, 2);
+  return date.getDate() <= closingDay ? shiftMonth(base, 1) : shiftMonth(base, 2);
 }
 
-export function VariableExpenseDialog({
-  visible, editing, categories, settings, onHide, onSave,
-}: VariableExpenseDialogProps) {
+/** Edição de compra ou parcela: no cartão ajusta o mês da fatura; fora dele, o vencimento. */
+export function VariableExpenseDialog({ visible, editing, categories, settings, onHide, onSave }: VariableExpenseDialogProps) {
   const [date, setDate] = useState<Date>(new Date());
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [installmentInfo, setInstallmentInfo] = useState('');
+  const [method, setMethod] = useState<PaymentMethod>('CREDIT_CARD');
+  const [dueDate, setDueDate] = useState<Date>(new Date());
   const [paymentMonth, setPaymentMonth] = useState('');
-  const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
-  const [localCategories, setLocalCategories] = useState<Category[]>(categories);
-  const [quickAddVisible, setQuickAddVisible] = useState(false);
-
-  useEffect(() => { setLocalCategories(categories); }, [categories]);
-
-  // Recalcula paymentMonth ao mudar a data (só se não estiver editando)
-  useEffect(() => {
-    if (!editing && settings) {
-      setPaymentMonth(calcPaymentMonth(date, settings.invoiceClosingDay));
-    }
-  }, [date, settings, editing]);
+  const closingDay = settings?.invoiceClosingDay ?? 25;
 
   useEffect(() => {
-    if (!visible) return;
-    if (editing) {
-      const [y, m, d] = editing.date.split('-').map(Number);
-      setDate(new Date(y, m - 1, d));
-      setDescription(editing.description);
-      setAmount(editing.amount);
-      setCategoryId(editing.categoryId);
-      setInstallmentInfo(editing.installmentInfo ?? '');
-      setPaymentMonth(editing.paymentMonth);
-      setNotes(editing.notes ?? '');
-    } else {
-      setDate(new Date());
-      setDescription('');
-      setAmount(null);
-      setCategoryId(null);
-      setInstallmentInfo('');
-      setNotes('');
-      if (settings) setPaymentMonth(calcPaymentMonth(new Date(), settings.invoiceClosingDay));
-    }
-  }, [visible, editing, settings]);
+    if (!visible || !editing) return;
+    setDate(fromIsoDate(editing.date));
+    setDescription(editing.description);
+    setAmount(editing.amount);
+    setCategoryId(editing.categoryId);
+    setInstallmentInfo(editing.installmentInfo ?? '');
+    setMethod(editing.paymentMethod);
+    setDueDate(fromIsoDate(editing.dueDate ?? editing.date));
+    setPaymentMonth(editing.paymentMonth);
+  }, [visible, editing]);
+
+  function changeMethod(next: PaymentMethod) {
+    // ao passar para o cartão, a fatura volta a ser calculada pela data da compra
+    if (next === 'CREDIT_CARD' && method !== 'CREDIT_CARD') setPaymentMonth(calcPaymentMonth(date, closingDay));
+    setMethod(next);
+  }
+
+  const isCard = method === 'CREDIT_CARD';
+  const canSubmit = !!description.trim() && !!amount && (!isCard || !!paymentMonth);
 
   async function submit() {
-    if (!description.trim() || !amount || !date) return;
+    if (!canSubmit || !amount) return;
     setSaving(true);
     try {
       await onSave({
-        date: toIso(date),
-        description: description.trim(),
-        amount,
-        categoryId,
+        date: toIsoDate(date), description: description.trim(), amount, categoryId,
         installmentInfo: installmentInfo.trim() || null,
-        paymentMonth: paymentMonth || null,
-        notes: notes.trim() || null,
+        paymentMonth: isCard ? paymentMonth : null,
+        notes: editing?.notes ?? null,
+        paymentMethod: method,
+        dueDate: isCard ? null : toIsoDate(dueDate),
       });
       onHide();
     } finally {
@@ -102,103 +79,46 @@ export function VariableExpenseDialog({
     }
   }
 
-  const closingDay = settings?.invoiceClosingDay ?? 25;
-
   return (
-    <>
-      <Dialog
-        header={editing ? 'Editar despesa variável' : 'Nova despesa variável'}
-        visible={visible}
-        onHide={onHide}
-        style={{ width: 'min(460px, 94vw)' }}
-        modal
-        footer={
-          <>
-            <Button label="Cancelar" text onClick={onHide} />
-            <Button label="Salvar" loading={saving} disabled={!description.trim() || !amount || !paymentMonth} onClick={submit} />
-          </>
-        }
-      >
-        <div className="p-fluid" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <label htmlFor="ve-date">Data da compra</label>
-          <Calendar
-            id="ve-date"
-            value={date}
-            onChange={(e) => e.value instanceof Date && setDate(e.value)}
-            dateFormat="dd/mm/yy"
-            showIcon
-            maxDate={new Date()}
-          />
-
+    <Dialog header="Editar despesa" visible={visible} onHide={onHide} style={{ width: 'min(460px, 94vw)' }} modal
+      footer={<>
+        <Button label="Cancelar" text onClick={onHide} />
+        <Button label="Salvar" loading={saving} disabled={!canSubmit} onClick={submit} />
+      </>}>
+      <div className="p-fluid" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div>
           <label htmlFor="ve-desc">Descrição</label>
-          <InputText
-            id="ve-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ex: Supermercado"
-          />
-
-          <label htmlFor="ve-amount">Valor (R$)</label>
-          <InputNumber
-            id="ve-amount"
-            value={amount}
-            onValueChange={(e) => setAmount(e.value as number | null)}
-            mode="currency"
-            currency="BRL"
-            locale="pt-BR"
-            min={editing && editing.amount < 0 ? undefined : 0.01}
-          />
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <label htmlFor="ve-cat" style={{ margin: 0 }}>Categoria</label>
-            <Button
-              icon="pi pi-plus" text rounded size="small"
-              aria-label="Criar nova categoria"
-              onClick={() => setQuickAddVisible(true)}
-              style={{ color: 'var(--color-primary)', padding: '2px 6px' }}
-            />
-          </div>
-          <Dropdown
-            id="ve-cat"
-            value={categoryId}
-            options={sortCategories(localCategories)}
-            onChange={(e) => setCategoryId(e.value)}
-            optionLabel="name"
-            optionValue="id"
-            placeholder="Selecione (opcional)"
-            showClear
-            itemTemplate={(cat: Category) => (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 10, height: 10, borderRadius: '50%', background: cat.color, flexShrink: 0 }} />
-                {cat.name}
-              </div>
-            )}
-          />
-
-          <label htmlFor="ve-installment">Parcela (opcional)</label>
-          <InputText
-            id="ve-installment"
-            value={installmentInfo}
-            onChange={(e) => setInstallmentInfo(e.target.value)}
-            placeholder="Ex: 2/12"
-            style={{ maxWidth: 120 }}
-          />
-
-          <PaymentMonthField
-            id="ve-pay"
-            label="Mês de pagamento"
-            closingDay={closingDay}
-            value={paymentMonth}
-            onChange={setPaymentMonth}
-          />
+          <InputText id="ve-desc" value={description} style={FIELD} onChange={(e) => setDescription(e.target.value)} />
         </div>
-      </Dialog>
-
-      <CategoryQuickAdd
-        visible={quickAddVisible}
-        onHide={() => setQuickAddVisible(false)}
-        onCreated={(cat) => { setLocalCategories((p) => [...p, cat]); setCategoryId(cat.id); }}
-      />
-    </>
+        <div>
+          <label htmlFor="ve-amount">Valor (R$)</label>
+          <InputNumber id="ve-amount" value={amount} mode="currency" currency="BRL" locale="pt-BR" style={FIELD}
+            min={editing && editing.amount < 0 ? undefined : 0.01}
+            onValueChange={(e) => setAmount(e.value as number | null)} />
+        </div>
+        <PaymentMethodField id="ve-method" value={method} options={ALL_METHODS} onChange={changeMethod} />
+        <div>
+          <label htmlFor="ve-date">Data da compra</label>
+          <Calendar id="ve-date" value={date} dateFormat="dd/mm/yy" showIcon style={FIELD}
+            onChange={(e) => e.value instanceof Date && setDate(e.value)} />
+        </div>
+        {isCard ? (
+          <PaymentMonthField id="ve-pay" label="Mês da fatura" closingDay={closingDay}
+            value={paymentMonth} onChange={setPaymentMonth} />
+        ) : (
+          <div>
+            <label htmlFor="ve-due">Vencimento</label>
+            <Calendar id="ve-due" value={dueDate} dateFormat="dd/mm/yy" showIcon style={FIELD}
+              onChange={(e) => e.value instanceof Date && setDueDate(e.value)} />
+          </div>
+        )}
+        <CategoryField id="ve-cat" categories={categories} value={categoryId} onChange={setCategoryId} />
+        <div>
+          <label htmlFor="ve-installment">Parcela (opcional)</label>
+          <InputText id="ve-installment" value={installmentInfo} placeholder="Ex: 2/12" style={{ ...FIELD, maxWidth: 120 }}
+            onChange={(e) => setInstallmentInfo(e.target.value)} />
+        </div>
+      </div>
+    </Dialog>
   );
 }

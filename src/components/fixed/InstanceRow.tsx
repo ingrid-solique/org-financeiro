@@ -1,24 +1,38 @@
 import { ToggleButton } from 'primereact/togglebutton';
 import { Button } from 'primereact/button';
 import { formatDate, money } from '../../utils/format';
+import { PAYMENT_ICON, PAYMENT_LABEL } from '../../utils/paymentMethods';
 import type { FixedExpenseInstance } from '../../types';
 
 interface InstanceRowProps {
   instance: FixedExpenseInstance;
-  onTogglePaid: (instance: FixedExpenseInstance) => void;
+  /** Parcela, ex.: "2/5" (crediário). */
+  installmentInfo?: string | null;
+  /** Sem esta ação (ex.: fixa dentro da fatura), o pagamento acontece pela fatura. */
+  onTogglePaid?: (instance: FixedExpenseInstance) => void;
   onEdit: (instance: FixedExpenseInstance) => void;
   onDelete: (instance: FixedExpenseInstance) => void;
 }
 
-export function InstanceRow({ instance, onTogglePaid, onEdit, onDelete }: InstanceRowProps) {
-  const overdue = !instance.paid && new Date(instance.dueDate) < new Date();
+/** Linha com vencimento e botão de pagar: ocorrência de fixa ou despesa fora do cartão. */
+export function InstanceRow({ instance, installmentInfo, onTogglePaid, onEdit, onDelete }: InstanceRowProps) {
+  const overdue = !!onTogglePaid && !instance.paid && new Date(instance.dueDate) < new Date();
 
   return (
     <div className={`expense-row ${instance.paid ? 'paid' : ''}`}>
       <div className="info">
-        <div className="desc">{instance.description}</div>
+        <div className="desc">
+          {instance.description}
+          {installmentInfo && (
+            <span style={{ color: 'var(--color-text-soft)', fontWeight: 400, marginLeft: 6 }}>({installmentInfo})</span>
+          )}
+        </div>
         <div className="meta">
-          Vence {formatDate(instance.dueDate)}
+          {instance.paymentMethod && (
+            <span><i className={PAYMENT_ICON[instance.paymentMethod]} aria-hidden style={{ fontSize: 11 }} />{' '}
+              {PAYMENT_LABEL[instance.paymentMethod]} · </span>
+          )}
+          {onTogglePaid ? 'Vence' : 'Cobrança em'} {formatDate(instance.dueDate)}
           {overdue && (
             <span style={{ color: 'var(--color-out)', fontWeight: 600 }}> · atrasada</span>
           )}
@@ -31,15 +45,17 @@ export function InstanceRow({ instance, onTogglePaid, onEdit, onDelete }: Instan
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span className="amount">{money(instance.amount)}</span>
 
-        <ToggleButton
-          onLabel="Paga"
-          offLabel="Pagar"
-          onIcon="pi pi-check"
-          offIcon="pi pi-clock"
-          checked={instance.paid}
-          onChange={() => onTogglePaid(instance)}
-          aria-label={`Marcar ${instance.description} como ${instance.paid ? 'não paga' : 'paga'}`}
-        />
+        {onTogglePaid && (
+          <ToggleButton
+            onLabel="Paga"
+            offLabel="Pagar"
+            onIcon="pi pi-check"
+            offIcon="pi pi-clock"
+            checked={instance.paid}
+            onChange={() => onTogglePaid(instance)}
+            aria-label={`Marcar ${instance.description} como ${instance.paid ? 'não paga' : 'paga'}`}
+          />
+        )}
 
         <Button
           icon="pi pi-pencil"

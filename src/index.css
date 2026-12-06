@@ -92,3 +92,8 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 
 /* Sobrescreve primário do PrimeReact (Lara indigo -> roxo) */
 :root { --p-primary-color: var(--color-primary); --p-primary-600: var(--color-primary-dark); }
+
+/* Forma de pagamento: botões dividem a largura e mantêm alvo de toque de 44px */
+.payment-method-field { display: flex; width: 100%; }
+.payment-method-field .p-button { flex: 1 1 0; min-height: 44px; padding: 0.5rem 0.25rem; font-size: 14px; justify-content: center; }
+@media (max-width: 380px) { .payment-method-field .p-button { font-size: 13px; } }
