@@ -67,7 +67,6 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 .expense-row .meta { font-size: 13px; color: var(--color-text-soft); margin-top: 2px; }
 .expense-row .amount { font-weight: 700; white-space: nowrap; }
 .expense-row.paid { opacity: 0.62; }
-.expense-row.paid .desc { text-decoration: line-through; }
 .category-chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f1edf9; color: var(--color-primary); margin-top: 4px; }
 
 .empty-state { text-align: center; color: var(--color-text-soft); padding: 48px 16px; }

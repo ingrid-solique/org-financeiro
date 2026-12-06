@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { ToggleButton } from 'primereact/togglebutton';
+import { RecurringIcon } from '../RecurringIcon';
 import { formatDate, money } from '../../utils/format';
 import type { IncomeItem } from '../../types';
 
@@ -17,10 +18,7 @@ export function IncomeRow({ item, onToggleReceived, onEdit, onDelete }: IncomeRo
     <div className="expense-row" style={{ opacity: item.received ? 0.62 : 1 }}>
       <div className="info">
         <div className="desc">
-          {recurring && (
-            <i className="pi pi-sync" title="Recorrente" aria-label="Recorrente"
-              style={{ marginRight: 6, fontSize: 13, color: 'var(--color-primary)' }} />
-          )}
+          {recurring && <RecurringIcon />}
           {item.description}
         </div>
         <div className="meta">

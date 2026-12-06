@@ -18,7 +18,7 @@ export function MonthSelector({ month, onChange }: MonthSelectorProps) {
         aria-label="Mês anterior"
         onClick={() => onChange(shiftMonth(month, -1))}
       />
-      <strong style={{ minWidth: 130, textAlign: 'center', textTransform: 'capitalize' }}>
+      <strong style={{ minWidth: 130, textAlign: 'center' }}>
         {monthLabel(month)}
       </strong>
       <Button

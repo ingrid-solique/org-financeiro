@@ -2,12 +2,15 @@ import { ToggleButton } from 'primereact/togglebutton';
 import { Button } from 'primereact/button';
 import { formatDate, money } from '../../utils/format';
 import { PAYMENT_ICON, PAYMENT_LABEL } from '../../utils/paymentMethods';
+import { RecurringIcon } from '../RecurringIcon';
 import type { FixedExpenseInstance } from '../../types';
 
 interface InstanceRowProps {
   instance: FixedExpenseInstance;
   /** Parcela, ex.: "2/5" (crediário). */
   installmentInfo?: string | null;
+  /** Despesa fixa: mostra o ícone de recorrente, como nas receitas. */
+  recurring?: boolean;
   /** Sem esta ação (ex.: fixa dentro da fatura), o pagamento acontece pela fatura. */
   onTogglePaid?: (instance: FixedExpenseInstance) => void;
   onEdit: (instance: FixedExpenseInstance) => void;
@@ -15,13 +18,14 @@ interface InstanceRowProps {
 }
 
 /** Linha com vencimento e botão de pagar: ocorrência de fixa ou despesa fora do cartão. */
-export function InstanceRow({ instance, installmentInfo, onTogglePaid, onEdit, onDelete }: InstanceRowProps) {
+export function InstanceRow({ instance, installmentInfo, recurring, onTogglePaid, onEdit, onDelete }: InstanceRowProps) {
   const overdue = !!onTogglePaid && !instance.paid && new Date(instance.dueDate) < new Date();
 
   return (
     <div className={`expense-row ${instance.paid ? 'paid' : ''}`}>
       <div className="info">
         <div className="desc">
+          {recurring && <RecurringIcon />}
           {instance.description}
           {installmentInfo && (
             <span style={{ color: 'var(--color-text-soft)', fontWeight: 400, marginLeft: 6 }}>({installmentInfo})</span>

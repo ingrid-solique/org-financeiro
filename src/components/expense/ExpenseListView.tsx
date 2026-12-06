@@ -58,7 +58,10 @@ export function ExpenseListView(props: ExpenseListViewProps) {
           return <InvoiceRow key={item.key} item={item} onTogglePaid={props.onToggleInvoice} onOpen={props.onOpenInvoice} />;
         }
         const actions = item.kind === 'PURCHASE' ? props.purchaseActions : props.fixedActions;
-        return <InstanceRow key={item.key} instance={toRow(item)} installmentInfo={item.installmentInfo} {...actions} />;
+        return (
+          <InstanceRow key={item.key} instance={toRow(item)} installmentInfo={item.installmentInfo}
+            recurring={item.kind === 'FIXED'} {...actions} />
+        );
       })}
     </div>
   );

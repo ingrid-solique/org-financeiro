@@ -72,7 +72,7 @@ export function InvoiceDialog({
               </div>
               <div className="row-list">
                 {invoice.fixedCharges.map((charge) => (
-                  <InstanceRow key={charge.id} instance={charge} onEdit={onEditFixed} onDelete={onDeleteFixed} />
+                  <InstanceRow key={charge.id} instance={charge} recurring onEdit={onEditFixed} onDelete={onDeleteFixed} />
                 ))}
               </div>
             </div>
