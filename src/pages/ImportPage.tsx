@@ -4,7 +4,7 @@ import { Button } from 'primereact/button';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { CategoryQuickAdd } from '../components/CategoryQuickAdd';
 import { PaymentMonthField } from '../components/PaymentMonthField';
-import { ImportGroupCard } from '../components/import/ImportGroupCard';
+import { ImportRowCard } from '../components/import/ImportRowCard';
 import { ImportHistory } from '../components/import/ImportHistory';
 import { ImportSkippedPanel } from '../components/import/ImportSkippedPanel';
 import { ImportUpload } from '../components/import/ImportUpload';
@@ -82,7 +82,7 @@ export function ImportPage() {
       <Button label="Despesas" icon="pi pi-arrow-left" text size="small" onClick={() => navigate('/despesas')}
         style={{ marginLeft: -8 }} />
       <h1 className="page-title">Importar fatura do Nubank</h1>
-      <p className="page-sub">Revise as compras, escolha a categoria de cada estabelecimento e confirme.</p>
+      <p className="page-sub">Revise as compras, escolha a categoria de cada uma e confirme.</p>
 
       {!preview ? (
         <>
@@ -99,8 +99,8 @@ export function ImportPage() {
             </div>
             <div className="card">
               <div className="summary-label">Sem categoria</div>
-              <div className="summary-value">{review.uncategorizedGroups}</div>
-              <small>estabelecimentos</small>
+              <div className="summary-value">{review.uncategorizedCount}</div>
+              <small>{review.uncategorizedCount === 1 ? 'compra' : 'compras'}</small>
             </div>
           </div>
 
@@ -110,20 +110,20 @@ export function ImportPage() {
           </div>
 
           <div className="toolbar" style={{ marginBottom: 10 }}>
-            <strong>Estabelecimentos ({review.groups.length})</strong>
+            <strong>Compras ({review.rows.length})</strong>
             <Button label="Nova categoria" icon="pi pi-plus" text size="small" onClick={() => setQuickAdd(true)} />
           </div>
 
-          {review.groups.length === 0 ? (
+          {review.rows.length === 0 ? (
             <div className="empty-state card">
               <i className="pi pi-check-circle" />
               <p>Nenhuma compra nova neste arquivo.</p>
             </div>
           ) : (
             <div className="row-list">
-              {review.groups.map((group) => (
-                <ImportGroupCard key={group.key} group={group} categories={sortedCategories}
-                  categoryId={review.categoryOf(group.key)} included={review.isIncluded(group.key)}
+              {review.rows.map((row) => (
+                <ImportRowCard key={row.key} row={row} categories={sortedCategories}
+                  categoryId={review.categoryOf(row.key)} included={review.isIncluded(row.key)}
                   onToggle={review.toggle} onCategory={review.setCategory} />
               ))}
             </div>
