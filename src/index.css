@@ -97,3 +97,16 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 .payment-method-field { display: flex; width: 100%; }
 .payment-method-field .p-button { flex: 1 1 0; min-height: 44px; padding: 0.5rem 0.25rem; font-size: 14px; justify-content: center; }
 @media (max-width: 380px) { .payment-method-field .p-button { font-size: 13px; } }
+
+/* Calendário do DateField: grade fluida (7 colunas iguais), sem rolagem horizontal em nenhuma largura/zoom */
+.date-picker-dialog .p-datepicker { width: 100%; min-width: 0; padding: 0.25rem; border: none; }
+.date-picker-dialog .p-datepicker-calendar-container { overflow: visible; }
+.date-picker-dialog .p-datepicker table { width: 100%; table-layout: fixed; margin: 0; font-size: 0.95rem; }
+.date-picker-dialog .p-datepicker table th,
+.date-picker-dialog .p-datepicker table td { padding: 2px; text-align: center; }
+.date-picker-dialog .p-datepicker table td > span { width: 100%; max-width: 2.5rem; height: auto; aspect-ratio: 1 / 1; margin: 0 auto; }
+.date-picker-dialog .p-calendar,
+.date-picker-dialog .p-datepicker.p-datepicker-inline { display: block; width: 100% !important; }
+.date-picker-dialog .p-datepicker-header { padding: 0.25rem 0 0.5rem; }
+.date-picker-dialog .p-datepicker-title { display: flex; flex: 1; justify-content: center; gap: 0.25rem; white-space: nowrap; }
+.date-picker-dialog .p-datepicker-title button { padding: 0.25rem 0.4rem; }

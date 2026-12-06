@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
-import { Calendar } from 'primereact/calendar';
+import { DateField } from '../DateField';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
@@ -65,9 +65,8 @@ export function GoalDialog({ visible, editing, onHide, onSave }: GoalDialogProps
         </div>
         <div>
           <label htmlFor="goal-date">Prazo desejado</label>
-          <Calendar id="goal-date" value={date} dateFormat="dd/mm/yy" showIcon style={FIELD}
-            minDate={editing ? undefined : new Date()} placeholder="dd/mm/aaaa"
-            onChange={(e) => e.value instanceof Date && setDate(e.value)} />
+          <DateField id="goal-date" value={date} style={FIELD} minDate={editing ? undefined : new Date()}
+            onChange={(d) => d && setDate(d)} />
         </div>
       </div>
     </Dialog>

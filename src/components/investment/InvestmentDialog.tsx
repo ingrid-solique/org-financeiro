@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
+import { DateField } from '../DateField';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
@@ -110,8 +110,8 @@ export function InvestmentDialog({ visible, editing, onHide, onSave, reloadKey, 
             </div>
             <div>
               <label htmlFor="inv-date">Data da aplicação</label>
-              <Calendar id="inv-date" value={openedDate} dateFormat="dd/mm/yy" showIcon style={FIELD} maxDate={new Date()}
-                onChange={(e) => e.value instanceof Date && setOpenedDate(e.value)} />
+              <DateField id="inv-date" value={openedDate} style={FIELD} maxDate={new Date()}
+                onChange={(d) => d && setOpenedDate(d)} />
             </div>
           </>
         )}
@@ -136,16 +136,15 @@ export function InvestmentDialog({ visible, editing, onHide, onSave, reloadKey, 
         {liquidity === 'GRACE_PERIOD' && (
           <div>
             <label htmlFor="inv-grace">Carência até</label>
-            <Calendar id="inv-grace" value={graceUntil} dateFormat="dd/mm/yy" showIcon style={FIELD}
-              minDate={openedDate} maxDate={maturity ?? undefined}
-              onChange={(e) => e.value instanceof Date && setGraceUntil(e.value)} />
+            <DateField id="inv-grace" value={graceUntil} style={FIELD} clearable
+              minDate={openedDate} maxDate={maturity ?? undefined} onChange={setGraceUntil} />
           </div>
         )}
         <div>
           <label htmlFor="inv-maturity">Vencimento{liquidity === 'AT_MATURITY' ? '' : ' (opcional)'}</label>
           <div style={{ display: 'flex', gap: 6, ...FIELD }}>
-            <Calendar id="inv-maturity" value={maturity} dateFormat="dd/mm/yy" showIcon minDate={openedDate}
-              placeholder="Sem vencimento" onChange={(e) => e.value instanceof Date && setMaturity(e.value)} />
+            <DateField id="inv-maturity" value={maturity} minDate={openedDate} clearable style={{ flex: 1, minWidth: 0 }}
+              placeholder="Sem vencimento" onChange={setMaturity} />
             {maturity && <Button icon="pi pi-times" text rounded aria-label="Remover vencimento" onClick={() => setMaturity(null)} />}
           </div>
         </div>

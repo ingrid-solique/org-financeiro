@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
-import { Calendar } from 'primereact/calendar';
+import { DateField } from '../DateField';
 import { Button } from 'primereact/button';
 import { CategoryField } from '../CategoryField';
 import { PaymentMethodField } from '../PaymentMethodField';
@@ -99,8 +99,7 @@ export function VariableExpenseDialog({ visible, editing, categories, settings, 
         <PaymentMethodField id="ve-method" value={method} options={ALL_METHODS} onChange={changeMethod} />
         <div>
           <label htmlFor="ve-date">Data da compra</label>
-          <Calendar id="ve-date" value={date} dateFormat="dd/mm/yy" showIcon style={FIELD}
-            onChange={(e) => e.value instanceof Date && setDate(e.value)} />
+          <DateField id="ve-date" value={date} style={FIELD} onChange={(d) => d && setDate(d)} />
         </div>
         {isCard ? (
           <PaymentMonthField id="ve-pay" label="Mês da fatura" closingDay={closingDay}
@@ -108,8 +107,7 @@ export function VariableExpenseDialog({ visible, editing, categories, settings, 
         ) : (
           <div>
             <label htmlFor="ve-due">Vencimento</label>
-            <Calendar id="ve-due" value={dueDate} dateFormat="dd/mm/yy" showIcon style={FIELD}
-              onChange={(e) => e.value instanceof Date && setDueDate(e.value)} />
+            <DateField id="ve-due" value={dueDate} style={FIELD} onChange={(d) => d && setDueDate(d)} />
           </div>
         )}
         <CategoryField id="ve-cat" categories={categories} value={categoryId} onChange={setCategoryId} />

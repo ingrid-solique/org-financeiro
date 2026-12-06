@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
+import { DateField } from '../DateField';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
@@ -108,9 +108,8 @@ export function MovementDialog({ investment, onHide, onChanged }: MovementDialog
             </div>
             <div>
               <label htmlFor="mv-date">Data</label>
-              <Calendar id="mv-date" value={date} dateFormat="dd/mm/yy" showIcon style={{ marginTop: 4 }}
-                minDate={fromIsoDate(inv.openedDate)} maxDate={new Date()}
-                onChange={(e) => e.value instanceof Date && setDate(e.value)} />
+              <DateField id="mv-date" value={date} style={{ marginTop: 4 }}
+                minDate={fromIsoDate(inv.openedDate)} maxDate={new Date()} onChange={(d) => d && setDate(d)} />
             </div>
             <div>
               <label htmlFor="mv-note">Observação (opcional)</label>

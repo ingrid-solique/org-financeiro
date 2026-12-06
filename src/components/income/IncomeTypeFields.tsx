@@ -1,4 +1,4 @@
-import { Calendar } from 'primereact/calendar';
+import { DateField } from '../DateField';
 import { Checkbox } from 'primereact/checkbox';
 import { InputNumber } from 'primereact/inputnumber';
 import { PaymentMonthField } from '../PaymentMonthField';
@@ -25,8 +25,7 @@ export function IncomeTypeFields(p: IncomeTypeFieldsProps) {
       <>
         <div>
           <label htmlFor="inc-date">Data</label>
-          <Calendar id="inc-date" value={p.date} dateFormat="dd/mm/yy" showIcon style={{ marginTop: 4 }}
-            onChange={(e) => e.value instanceof Date && p.onDateChange(e.value)} />
+          <DateField id="inc-date" value={p.date} style={{ marginTop: 4 }} onChange={(d) => d && p.onDateChange(d)} />
         </div>
         {!p.editing && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

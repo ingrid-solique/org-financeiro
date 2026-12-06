@@ -6,6 +6,9 @@ import 'primereact/resources/primereact.min.css';
 import 'primereact/resources/themes/lara-light-purple/theme.css';
 import './index.css';
 import App from './App';
+import { setupPrimeLocale } from './utils/primeLocale';
+
+setupPrimeLocale();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

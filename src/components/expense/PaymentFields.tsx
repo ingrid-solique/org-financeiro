@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar } from 'primereact/calendar';
+import { DateField } from '../DateField';
 import { Checkbox } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
 import { PaymentMonthField } from '../PaymentMonthField';
@@ -45,9 +45,8 @@ export function PaymentFields(p: PaymentFieldsProps) {
     <>
       <div>
         <label htmlFor="pf-date">{isCard || isStoreCredit ? 'Data da compra' : 'Data do pagamento'}</label>
-        <Calendar id="pf-date" value={p.date} dateFormat="dd/mm/yy" showIcon style={FIELD}
-          maxDate={isCard || isStoreCredit ? new Date() : undefined}
-          onChange={(e) => e.value instanceof Date && p.onDateChange(e.value)} />
+        <DateField id="pf-date" value={p.date} style={FIELD}
+          maxDate={isCard || isStoreCredit ? new Date() : undefined} onChange={(d) => d && p.onDateChange(d)} />
       </div>
 
       {!isCard && !isStoreCredit && (
@@ -62,8 +61,8 @@ export function PaymentFields(p: PaymentFieldsProps) {
       {isStoreCredit && (
         <div>
           <label htmlFor="pf-first-due">Vencimento da 1ª parcela</label>
-          <Calendar id="pf-first-due" value={p.firstDue} dateFormat="dd/mm/yy" showIcon style={FIELD} minDate={p.date}
-            onChange={(e) => e.value instanceof Date && p.onFirstDueChange(e.value)} />
+          <DateField id="pf-first-due" value={p.firstDue} style={FIELD} minDate={p.date}
+            onChange={(d) => d && p.onFirstDueChange(d)} />
           <small style={SOFT}>As demais vencem no mesmo dia, mês a mês.</small>
         </div>
       )}
