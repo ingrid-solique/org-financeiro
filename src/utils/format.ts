@@ -55,6 +55,11 @@ export function fromIsoDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/** Mês vindo da URL (?month=YYYY-MM); vazio ou inválido cai no mês atual. */
+export function monthFromParam(param: string | null): string {
+  return param && /^\d{4}-(0[1-9]|1[0-2])$/.test(param) ? param : currentMonth();
+}
+
 /** '2026-12' -> 'dezembro/2026' (para usar no meio de frases) */
 export function monthNameSlashYear(ym: string): string {
   const [y, m] = ym.split('-').map(Number);

@@ -392,3 +392,20 @@ export interface AllocationValues {
   investmentId: number;
   percent: number;
 }
+
+// ---- Dashboard ----
+/** CASH: pelo pagamento (fatura no vencimento). COMPETENCE: pela data da compra. */
+export type DashboardView = 'CASH' | 'COMPETENCE';
+
+export interface Dashboard {
+  month: string;
+  view: DashboardView;
+  income: { total: number; received: number; pending: number };
+  /** `overdue`: parte do pendente já vencida (só na visão de caixa). */
+  expense: { total: number; paid: number; pending: number; overdue: number };
+  /** Previsto: entra - sai. */
+  balance: number;
+  /** Realizado: recebido - pago. */
+  realizedBalance: number;
+  byCategory: CategoryTotal[];
+}

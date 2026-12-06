@@ -18,7 +18,7 @@ import { setCardInvoicePaid } from '../api/expenseList';
 import { deleteFixedExpense, listFixedExpenses, markInstancePaid, updateFixedExpense } from '../api/fixedExpenses';
 import { deleteVariableExpense, updateVariableExpense } from '../api/variableExpenses';
 import { notify } from '../components/ToastHost';
-import { currentMonth } from '../utils/format';
+import { monthFromParam } from '../utils/format';
 import type {
   CreateExpensePayload, ExpenseListItem, FixedDeleteScope, FixedExpenseDefinition, FixedExpenseInstance, VariableExpense,
 } from '../types';
@@ -34,15 +34,11 @@ async function safely(action: () => Promise<unknown>) {
   try { await action(); } catch { /* toast do interceptor */ }
 }
 
-/** Mês vindo da URL (?month=YYYY-MM), por exemplo após uma importação; inválido cai no mês atual. */
-function initialMonth(param: string | null): string {
-  return param && /^\d{4}-(0[1-9]|1[0-2])$/.test(param) ? param : currentMonth();
-}
 
 export function ExpensesPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [month, setMonth] = useState(() => initialMonth(params.get('month')));
+  const [month, setMonth] = useState(() => monthFromParam(params.get('month')));
   const { list, categories, settings, loading, refresh } = useExpenseList(month);
 
   const [newVisible, setNewVisible] = useState(false);

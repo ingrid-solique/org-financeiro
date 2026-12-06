@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { MonthSelector } from '../components/MonthSelector';
@@ -11,7 +12,7 @@ import {
   createIncome, deleteUniqueIncome, endRecurringIncome, setIncomeReceived,
   updateRecurringIncome, updateUniqueIncome,
 } from '../api/incomes';
-import { currentMonth } from '../utils/format';
+import { monthFromParam } from '../utils/format';
 import type { IncomeFormValues, IncomeItem } from '../types';
 
 /** Executa uma ação; erros de API já são exibidos pelo interceptor. */
@@ -20,7 +21,8 @@ async function safely(action: () => Promise<unknown>) {
 }
 
 export function IncomesPage() {
-  const [month, setMonth] = useState(currentMonth());
+  const [params] = useSearchParams();
+  const [month, setMonth] = useState(() => monthFromParam(params.get('month')));
   const { list, loading, refresh } = useIncomeList(month);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editing, setEditing] = useState<IncomeItem | null>(null);

@@ -110,3 +110,6 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 .date-picker-dialog .p-datepicker-header { padding: 0.25rem 0 0.5rem; }
 .date-picker-dialog .p-datepicker-title { display: flex; flex: 1; justify-content: center; gap: 0.25rem; white-space: nowrap; }
 .date-picker-dialog .p-datepicker-title button { padding: 0.25rem 0.4rem; }
+
+/* Dashboard: alternância Caixa | Competência com alvo de toque de 44px */
+.dashboard-view .p-button { min-height: 44px; padding: 0.5rem 0.9rem; font-size: 14px; white-space: nowrap; }
