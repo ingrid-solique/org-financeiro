@@ -4,8 +4,9 @@ import { Menu } from 'primereact/menu';
 import { ProgressBar } from 'primereact/progressbar';
 import type { MenuItem } from 'primereact/menuitem';
 import { GoalAllocations } from './GoalAllocations';
+import { MonthlySuggestionBox } from './MonthlySuggestionBox';
 import { formatDate, money, percent } from '../../utils/format';
-import { deadlineText } from '../../utils/goals';
+import { deadlineText, monthlySuggestion } from '../../utils/goals';
 import type { Goal } from '../../types';
 
 interface GoalCardProps {
@@ -22,6 +23,7 @@ export function GoalCard({ goal, onLink, onEdit, onDelete }: GoalCardProps) {
     { label: 'Excluir', icon: 'pi pi-trash', command: () => onDelete(goal) },
   ];
   const bar = Math.min(100, Math.max(0, goal.percentDone));
+  const suggestion = monthlySuggestion(goal);
 
   return (
     <div className="card">
@@ -48,6 +50,13 @@ export function GoalCard({ goal, onLink, onEdit, onDelete }: GoalCardProps) {
         </strong>
         {!goal.reached && <span style={{ color: 'var(--color-text-soft)' }}>faltam {money(goal.missingAmount)}</span>}
       </div>
+
+      {suggestion && <div style={{ marginTop: 10 }}><MonthlySuggestionBox suggestion={suggestion} /></div>}
+      {!goal.reached && !suggestion && (
+        <small style={{ display: 'block', marginTop: 10, color: 'var(--color-out)' }}>
+          O prazo já passou. Edite a meta para definir um novo prazo.
+        </small>
+      )}
 
       <GoalAllocations goal={goal} />
 

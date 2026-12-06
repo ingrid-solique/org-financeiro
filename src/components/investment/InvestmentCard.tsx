@@ -1,10 +1,11 @@
 import { useRef } from 'react';
 import { Button } from 'primereact/button';
 import { Menu } from 'primereact/menu';
+import { Tag } from 'primereact/tag';
 import type { MenuItem } from 'primereact/menuitem';
 import { formatDate, money, percent, signedMoney, toIsoDate, yieldColor } from '../../utils/format';
 import { TYPE_OPTIONS, describeRate, labelOf, liquidityText } from '../../utils/investments';
-import type { Investment } from '../../types';
+import type { Investment, Liquidity } from '../../types';
 
 interface InvestmentCardProps {
   investment: Investment;
@@ -13,13 +14,34 @@ interface InvestmentCardProps {
   onDelete: (investment: Investment) => void;
 }
 
+/** Cor da tag de liquidez: diária (verde), com carência (amarelo), só no vencimento (azul). */
+const LIQUIDITY_TAG: Record<Liquidity, 'success' | 'warning' | 'info'> = {
+  DAILY: 'success',
+  GRACE_PERIOD: 'warning',
+  AT_MATURITY: 'info',
+};
+
+/** Texto curto da tag (cabe em 375px); a data da carência vai nas linhas de detalhe. */
+const LIQUIDITY_LABEL: Record<Liquidity, string> = {
+  DAILY: 'Liquidez diária',
+  GRACE_PERIOD: 'Com carência',
+  AT_MATURITY: 'No vencimento',
+};
+
+const LIQUIDITY_ICON: Record<Liquidity, string> = {
+  DAILY: 'pi pi-bolt',
+  GRACE_PERIOD: 'pi pi-hourglass',
+  AT_MATURITY: 'pi pi-lock',
+};
+
 function detailLines(inv: Investment): string[] {
   const today = toIsoDate(new Date());
   const lines = [
     [labelOf(TYPE_OPTIONS, inv.type), inv.bankName].filter(Boolean).join(' · '),
     ...(inv.holderName ? [`Titular: ${inv.holderName}`] : []),
     describeRate(inv.indexer, inv.rate),
-    liquidityText(inv.liquidity, inv.graceUntil),
+    `Aplicado em ${formatDate(inv.openedDate)}`,
+    ...(inv.liquidity === 'GRACE_PERIOD' ? [liquidityText(inv.liquidity, inv.graceUntil)] : []),
     inv.closed && inv.closedDate ? `Encerrado em ${formatDate(inv.closedDate)}`
       : inv.maturityDate ? `Vence ${formatDate(inv.maturityDate)}` : 'Sem vencimento',
   ];
@@ -38,23 +60,30 @@ export function InvestmentCard({ investment: inv, onMove, onEdit, onDelete }: In
 
   return (
     <div className="card" style={{ opacity: inv.closed ? 0.75 : 1 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inv.name}</div>
-          <div style={{ fontSize: 13, color: 'var(--color-text-soft)', marginTop: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {detailLines(inv).map((line) => <span key={line}>{line}</span>)}
-          </div>
+      {/* linha do título: nome à esquerda; saldo e rendimento juntos à direita */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 12, rowGap: 2 }}>
+        <div className="inv-name" style={{ fontWeight: 700, flex: '1 1 140px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {inv.name}
         </div>
-        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{money(inv.balance)}</div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: yieldColor(inv.yieldAmount) }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginLeft: 'auto', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 20, fontWeight: 700 }}>{money(inv.balance)}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: yieldColor(inv.yieldAmount) }}>
             {signedMoney(inv.yieldAmount)} ({percent(inv.yieldPercent)})
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-soft)' }}>aportado {money(inv.totalDeposited)}</div>
-          {inv.totalRedeemed > 0 && (
-            <div style={{ fontSize: 12, color: 'var(--color-text-soft)' }}>resgatado {money(inv.totalRedeemed)}</div>
-          )}
+          </span>
         </div>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 6 }}>
+        <Tag value={LIQUIDITY_LABEL[inv.liquidity]} severity={LIQUIDITY_TAG[inv.liquidity]}
+          icon={LIQUIDITY_ICON[inv.liquidity]} rounded
+          style={{ fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap', padding: '2px 8px' }} />
+        <span style={{ fontSize: 12, color: 'var(--color-text-soft)', marginLeft: 'auto' }}>
+          aportado {money(inv.totalDeposited)}
+          {inv.totalRedeemed > 0 && ` · resgatado ${money(inv.totalRedeemed)}`}
+        </span>
+      </div>
+      {/* detalhes em largura total: 1 coluna no celular, 2 quando há espaço */}
+      <div className="investment-details">
+        {detailLines(inv).map((line) => <span key={line}>{line}</span>)}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 12 }}>
         <small style={{ color: 'var(--color-text-soft)' }}>

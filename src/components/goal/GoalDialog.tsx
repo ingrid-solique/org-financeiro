@@ -4,7 +4,9 @@ import { DateField } from '../DateField';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
-import { fromIsoDate, toIsoDate } from '../../utils/format';
+import { MonthlySuggestionBox } from './MonthlySuggestionBox';
+import { fromIsoDate, money, toIsoDate } from '../../utils/format';
+import { suggestMonthly } from '../../utils/goals';
 import type { Goal, GoalValues } from '../../types';
 
 interface GoalDialogProps {
@@ -31,6 +33,10 @@ export function GoalDialog({ visible, editing, onHide, onSave }: GoalDialogProps
   }, [visible, editing]);
 
   const canSubmit = !!name.trim() && !!amount && !!date;
+  // ao vivo: o que falta (alvo menos o que a meta já tem, na edição) dividido pelos aportes até o prazo
+  const already = editing?.currentAmount ?? 0;
+  const suggestion = amount && date ? suggestMonthly(amount - already, toIsoDate(date)) : null;
+  const pastDate = !!date && !!amount && amount > already && !suggestion;
 
   async function submit() {
     if (!canSubmit || !amount || !date) return;
@@ -68,6 +74,14 @@ export function GoalDialog({ visible, editing, onHide, onSave }: GoalDialogProps
           <DateField id="goal-date" value={date} style={FIELD} minDate={editing ? undefined : new Date()}
             onChange={(d) => d && setDate(d)} />
         </div>
+        {suggestion && <MonthlySuggestionBox suggestion={suggestion} />}
+        {editing && amount && amount <= already && (
+          <small style={{ color: 'var(--color-in)' }}>Com o saldo atual ({money(already)}) a meta já está atingida.</small>
+        )}
+        {pastDate && <small style={{ color: 'var(--color-out)' }}>Escolha um prazo a partir de hoje.</small>}
+        {!amount || !date ? (
+          <small style={{ color: 'var(--color-text-soft)' }}>Informe o valor e o prazo para ver o aporte mensal sugerido.</small>
+        ) : null}
       </div>
     </Dialog>
   );

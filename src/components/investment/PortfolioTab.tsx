@@ -6,6 +6,8 @@ import { InvestmentCard } from './InvestmentCard';
 import { InvestmentDialog } from './InvestmentDialog';
 import { MovementDialog } from './MovementDialog';
 import { PortfolioSummary } from './PortfolioSummary';
+import { PortfolioFilters } from './PortfolioFilters';
+import { EMPTY_FILTER, applyPortfolioFilter, type PortfolioFilter } from '../../utils/portfolioFilter';
 import { RegistryDialog, type RegistryTab } from './RegistryDialog';
 import { notify } from '../ToastHost';
 import { usePortfolio } from '../../hooks/usePortfolio';
@@ -22,9 +24,13 @@ export function PortfolioTab() {
   const [registryTab, setRegistryTab] = useState<RegistryTab>('holders');
   const [registryVersion, setRegistryVersion] = useState(0);
 
+  const [filter, setFilter] = useState<PortfolioFilter>(EMPTY_FILTER);
+
   const items = portfolio?.items ?? [];
-  const active = items.filter((i) => !i.closed);
-  const closed = items.filter((i) => i.closed);
+  const shown = applyPortfolioFilter(items, filter);
+  const active = shown.filter((i) => !i.closed);
+  const closed = shown.filter((i) => i.closed);
+  const totalActive = items.filter((i) => !i.closed).length;
   const moveTarget = items.find((i) => i.id === moveId) ?? null;
 
   function openForm(investment: Investment | null) { setEditing(investment); setFormOpen(true); }
@@ -63,7 +69,7 @@ export function PortfolioTab() {
     <div>
       <PortfolioSummary portfolio={portfolio} loading={loading} />
       <div className="toolbar">
-        <strong>Aplicações ({active.length})</strong>
+        <strong>Aplicações ({active.length === totalActive ? totalActive : `${active.length} de ${totalActive}`})</strong>
         <div style={{ display: 'flex', gap: 8 }}>
           <Button label="Cadastros" icon="pi pi-users" outlined onClick={() => openRegistry('holders')} />
           <Button label="Novo título" icon="pi pi-plus" onClick={() => openForm(null)} />
@@ -79,6 +85,14 @@ export function PortfolioTab() {
         </div>
       ) : (
         <>
+          <PortfolioFilters items={items} value={filter} onChange={setFilter} />
+          {shown.length === 0 && (
+            <div className="empty-state card">
+              <i className="pi pi-search" />
+              <p>Nenhum título encontrado com essa busca ou filtros.</p>
+              <Button label="Limpar busca e filtros" size="small" outlined onClick={() => setFilter({ ...EMPTY_FILTER, sort: filter.sort })} />
+            </div>
+          )}
           <div className="row-list">{active.map(card)}</div>
           {closed.length > 0 && (
             <Accordion style={{ marginTop: 16 }}>
