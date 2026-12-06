@@ -3,6 +3,8 @@ import { NavLink, Outlet } from 'react-router-dom';
 interface NavEntry {
   to: string;
   label: string;
+  /** Rótulo da barra inferior no celular, quando o completo não cabe. */
+  shortLabel?: string;
   icon: string;
 }
 
@@ -11,6 +13,7 @@ const NAV: NavEntry[] = [
   { to: '/despesas', label: 'Despesas', icon: 'pi pi-credit-card' },
   { to: '/receitas', label: 'Receitas', icon: 'pi pi-arrow-down-left' },
   { to: '/investimentos', label: 'Investimentos', icon: 'pi pi-chart-line' },
+  { to: '/configuracoes', label: 'Configurações', shortLabel: 'Ajustes', icon: 'pi pi-cog' },
 ];
 
 function NavItems() {
@@ -40,9 +43,10 @@ export function BottomNav() {
           to={entry.to}
           end={entry.to === '/'}
           className={({ isActive }) => (isActive ? 'active' : '')}
+          aria-label={entry.label}
         >
           <i className={entry.icon} />
-          <span>{entry.label}</span>
+          <span>{entry.shortLabel ?? entry.label}</span>
         </NavLink>
       ))}
     </nav>

@@ -5,6 +5,10 @@ export interface Category {
   id: number;
   name: string;
   color: string;
+  /** O que entra na categoria (opcional). */
+  description?: string | null;
+  /** Quantas despesas (compras + fixas) usam a categoria. */
+  inUse?: number;
 }
 
 export interface FixedExpenseDefinition {

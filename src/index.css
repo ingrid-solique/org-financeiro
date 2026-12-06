@@ -113,3 +113,7 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 
 /* Dashboard: alternância Caixa | Competência com alvo de toque de 44px */
 .dashboard-view .p-button { min-height: 44px; padding: 0.5rem 0.9rem; font-size: 14px; white-space: nowrap; }
+
+/* Configurações: cabeçalhos das seções com alvo de toque confortável */
+.settings-sections .p-accordion-header-link { min-height: 56px; }
+.settings-sections .p-accordion-tab { margin-bottom: 8px; }

@@ -5,6 +5,8 @@ import type { ImportBatch } from '../../types';
 interface ImportHistoryProps {
   batches: ImportBatch[];
   onUndo: (batch: ImportBatch) => void;
+  /** null esconde o título (quando a seção já tem um, como nas Configurações). */
+  title?: string | null;
 }
 
 function when(iso: string): string {
@@ -12,12 +14,12 @@ function when(iso: string): string {
 }
 
 /** Importações já feitas; permite desfazer uma inteira. */
-export function ImportHistory({ batches, onUndo }: ImportHistoryProps) {
+export function ImportHistory({ batches, onUndo, title = 'Importações anteriores' }: ImportHistoryProps) {
   if (batches.length === 0) return null;
 
   return (
-    <section style={{ marginTop: 28 }}>
-      <h2 style={{ fontSize: 16, margin: '0 0 10px' }}>Importações anteriores</h2>
+    <section style={{ marginTop: title ? 28 : 0 }}>
+      {title && <h2 style={{ fontSize: 16, margin: '0 0 10px' }}>{title}</h2>}
       <div className="row-list">
         {batches.map((batch) => (
           <div key={batch.id} className="expense-row">

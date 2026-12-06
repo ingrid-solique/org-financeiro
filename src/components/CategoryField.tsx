@@ -15,9 +15,14 @@ interface CategoryFieldProps {
 /** Opção do dropdown de categoria: bolinha com a cor + nome. */
 export function categoryItemTemplate(cat: Category) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
       <span style={{ width: 10, height: 10, borderRadius: '50%', background: cat.color, flexShrink: 0 }} />
-      {cat.name}
+      <span style={{ minWidth: 0 }}>
+        {cat.name}
+        {cat.description && (
+          <small style={{ display: 'block', color: 'var(--color-text-soft)', whiteSpace: 'normal' }}>{cat.description}</small>
+        )}
+      </span>
     </div>
   );
 }
