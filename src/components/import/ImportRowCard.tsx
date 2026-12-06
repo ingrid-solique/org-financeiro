@@ -1,6 +1,6 @@
 import { Checkbox } from 'primereact/checkbox';
 import { Dropdown } from 'primereact/dropdown';
-import { categoryItemTemplate } from '../CategoryField';
+import { CATEGORY_PANEL_CLASS, categoryItemTemplate } from '../CategoryField';
 import { formatDate, money } from '../../utils/format';
 import type { Category } from '../../types';
 import type { ReviewRow } from '../../hooks/useImportReview';
@@ -51,6 +51,7 @@ export function ImportRowCard({ row, categories, categoryId, included, onToggle,
         filter
         disabled={!included}
         itemTemplate={categoryItemTemplate}
+        panelClassName={CATEGORY_PANEL_CLASS}
         aria-label={`Categoria de ${row.description} de ${formatDate(row.date)}`}
         style={{ width: '100%' }}
       />

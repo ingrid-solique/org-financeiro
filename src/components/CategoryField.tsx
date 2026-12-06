@@ -12,16 +12,17 @@ interface CategoryFieldProps {
   onChange: (id: number | null) => void;
 }
 
-/** Opção do dropdown de categoria: bolinha com a cor + nome. */
+/** Painel com largura limitada: a descrição quebra linha em vez de alargar além do modal. */
+export const CATEGORY_PANEL_CLASS = 'category-panel';
+
+/** Opção do dropdown de categoria: bolinha com a cor + nome e, abaixo, a descrição (até 2 linhas). */
 export function categoryItemTemplate(cat: Category) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
       <span style={{ width: 10, height: 10, borderRadius: '50%', background: cat.color, flexShrink: 0 }} />
       <span style={{ minWidth: 0 }}>
         {cat.name}
-        {cat.description && (
-          <small style={{ display: 'block', color: 'var(--color-text-soft)', whiteSpace: 'normal' }}>{cat.description}</small>
-        )}
+        {cat.description && <small className="category-option-desc">{cat.description}</small>}
       </span>
     </div>
   );
@@ -55,6 +56,7 @@ export function CategoryField({ id, categories, value, onChange }: CategoryField
         placeholder="Selecione (opcional)"
         showClear
         itemTemplate={categoryItemTemplate}
+        panelClassName={CATEGORY_PANEL_CLASS}
       />
       <CategoryQuickAdd
         visible={quickAdd}
