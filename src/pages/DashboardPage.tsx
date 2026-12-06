@@ -10,7 +10,6 @@ import { useDashboard } from '../hooks/useDashboard';
 import { currentMonth } from '../utils/format';
 import type { DashboardView } from '../types';
 
-const VIEW_KEY = 'dashboard.view';
 const VIEW_OPTIONS: { label: string; value: DashboardView }[] = [
   { label: 'Caixa', value: 'CASH' },
   { label: 'Competência', value: 'COMPETENCE' },
@@ -20,21 +19,13 @@ const VIEW_HINT: Record<DashboardView, string> = {
   COMPETENCE: 'O que você gastou neste mês: compras pela data, mesmo que paguem depois.',
 };
 
-function savedView(): DashboardView {
-  return localStorage.getItem(VIEW_KEY) === 'COMPETENCE' ? 'COMPETENCE' : 'CASH';
-}
-
 export function DashboardPage() {
   const navigate = useNavigate();
   const [month, setMonth] = useState(currentMonth());
-  const [view, setView] = useState<DashboardView>(savedView);
+  // abre sempre em Caixa, que bate com a tela de Despesas; Competência é consulta
+  const [view, setView] = useState<DashboardView>('CASH');
   const { data, loading } = useDashboard(month, view);
   const empty = !loading && !!data && data.income.total === 0 && data.expense.total === 0;
-
-  function changeView(next: DashboardView) {
-    setView(next);
-    localStorage.setItem(VIEW_KEY, next);
-  }
 
   return (
     <section>
@@ -43,7 +34,7 @@ export function DashboardPage() {
       <div className="toolbar">
         <MonthSelector month={month} onChange={setMonth} />
         <SelectButton value={view} options={VIEW_OPTIONS} allowEmpty={false} aria-label="Visão do mês"
-          className="dashboard-view" onChange={(e) => e.value && changeView(e.value as DashboardView)} />
+          className="dashboard-view" onChange={(e) => e.value && setView(e.value as DashboardView)} />
       </div>
 
       {empty ? (

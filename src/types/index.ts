@@ -412,4 +412,6 @@ export interface Dashboard {
   /** Realizado: recebido - pago. */
   realizedBalance: number;
   byCategory: CategoryTotal[];
+  /** O que é pago no mês (visão de caixa): igual ao total da tela de Despesas, em qualquer visão. */
+  paymentsTotal: number;
 }
