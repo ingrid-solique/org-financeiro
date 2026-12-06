@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { InputNumber } from 'primereact/inputnumber';
 import { Button } from 'primereact/button';
+import { LiquidityTag } from '../investment/LiquidityTag';
 import { formatDate, money } from '../../utils/format';
 import type { AllocationValues, Goal, Investment } from '../../types';
 
@@ -64,6 +65,13 @@ export function AllocationDialog({ goal, investments, usedByOthers, onHide, onSa
             return (
               <div key={inv.id}>
                 <label htmlFor={`alloc-${inv.id}`} style={{ fontWeight: 600 }}>{inv.name}</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '4px 0 2px' }}>
+                  <LiquidityTag liquidity={inv.liquidity} />
+                  <small style={SOFT}>
+                    {inv.maturityDate ? `Vence ${formatDate(inv.maturityDate)}` : 'Sem vencimento'}
+                    {inv.liquidity === 'GRACE_PERIOD' && inv.graceUntil ? ` · carência até ${formatDate(inv.graceUntil)}` : ''}
+                  </small>
+                </div>
                 <small style={{ ...SOFT, display: 'block' }}>
                   Saldo {money(inv.balance)}{inv.bankName ? ` · ${inv.bankName}` : ''} · livre {free}%
                 </small>

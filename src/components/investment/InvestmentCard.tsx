@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import { Button } from 'primereact/button';
 import { Menu } from 'primereact/menu';
-import { Tag } from 'primereact/tag';
 import type { MenuItem } from 'primereact/menuitem';
 import { formatDate, money, percent, signedMoney, toIsoDate, yieldColor } from '../../utils/format';
 import { TYPE_OPTIONS, describeRate, labelOf, liquidityText } from '../../utils/investments';
-import type { Investment, Liquidity } from '../../types';
+import { LiquidityTag } from './LiquidityTag';
+import type { Investment } from '../../types';
 
 interface InvestmentCardProps {
   investment: Investment;
@@ -13,26 +13,6 @@ interface InvestmentCardProps {
   onEdit: (investment: Investment) => void;
   onDelete: (investment: Investment) => void;
 }
-
-/** Cor da tag de liquidez: diária (verde), com carência (amarelo), só no vencimento (azul). */
-const LIQUIDITY_TAG: Record<Liquidity, 'success' | 'warning' | 'info'> = {
-  DAILY: 'success',
-  GRACE_PERIOD: 'warning',
-  AT_MATURITY: 'info',
-};
-
-/** Texto curto da tag (cabe em 375px); a data da carência vai nas linhas de detalhe. */
-const LIQUIDITY_LABEL: Record<Liquidity, string> = {
-  DAILY: 'Liquidez diária',
-  GRACE_PERIOD: 'Com carência',
-  AT_MATURITY: 'No vencimento',
-};
-
-const LIQUIDITY_ICON: Record<Liquidity, string> = {
-  DAILY: 'pi pi-bolt',
-  GRACE_PERIOD: 'pi pi-hourglass',
-  AT_MATURITY: 'pi pi-lock',
-};
 
 function detailLines(inv: Investment): string[] {
   const today = toIsoDate(new Date());
@@ -73,9 +53,8 @@ export function InvestmentCard({ investment: inv, onMove, onEdit, onDelete }: In
         </div>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 6 }}>
-        <Tag value={LIQUIDITY_LABEL[inv.liquidity]} severity={LIQUIDITY_TAG[inv.liquidity]}
-          icon={LIQUIDITY_ICON[inv.liquidity]} rounded
-          style={{ fontWeight: 600, fontSize: 11, whiteSpace: 'nowrap', padding: '2px 8px' }} />
+        <LiquidityTag liquidity={inv.liquidity} />
+
         <span style={{ fontSize: 12, color: 'var(--color-text-soft)', marginLeft: 'auto' }}>
           aportado {money(inv.totalDeposited)}
           {inv.totalRedeemed > 0 && ` · resgatado ${money(inv.totalRedeemed)}`}
