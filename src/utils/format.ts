@@ -55,6 +55,13 @@ export function fromIsoDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/** '2026-12' -> 'dezembro/2026' (para usar no meio de frases) */
+export function monthNameSlashYear(ym: string): string {
+  const [y, m] = ym.split('-').map(Number);
+  const name = new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+  return `${name}/${y}`;
+}
+
 /** '2026-12' -> '12/2026' (exibição) */
 export function monthToDisplay(ym: string): string {
   const [y, m] = ym.split('-');

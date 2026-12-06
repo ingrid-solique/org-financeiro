@@ -12,7 +12,14 @@ export interface FixedExpenseDefinition {
   categoryId: number | null;
   categoryName: string | null;
   active: boolean;
+  /** Primeiro mês com ocorrência ('YYYY-MM'). */
+  startMonth: string;
+  /** Último mês com ocorrência; null = sem fim. */
+  endMonth: string | null;
 }
+
+/** Exclusão de despesa fixa: só a ocorrência, dela em diante (mantém histórico) ou tudo. */
+export type FixedDeleteScope = 'OCCURRENCE' | 'FOLLOWING' | 'ALL';
 
 export interface FixedExpenseInstance {
   id: number;

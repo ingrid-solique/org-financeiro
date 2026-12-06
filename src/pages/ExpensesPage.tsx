@@ -8,6 +8,7 @@ import { ExpenseListView } from '../components/expense/ExpenseListView';
 import { ExpenseSummary } from '../components/expense/ExpenseSummary';
 import { InvoiceDialog } from '../components/expense/InvoiceDialog';
 import { InvoiceSettingsDialog } from '../components/expense/InvoiceSettingsDialog';
+import { FixedDeleteDialog } from '../components/fixed/FixedDeleteDialog';
 import { FixedExpenseDialog } from '../components/fixed/FixedExpenseDialog';
 import { VariableExpenseDialog } from '../components/variable/VariableExpenseDialog';
 import { useExpenseList } from '../hooks/useExpenseList';
@@ -18,8 +19,14 @@ import { deleteVariableExpense, updateVariableExpense } from '../api/variableExp
 import { notify } from '../components/ToastHost';
 import { currentMonth } from '../utils/format';
 import type {
-  CreateExpensePayload, ExpenseListItem, FixedExpenseDefinition, FixedExpenseInstance, VariableExpense,
+  CreateExpensePayload, ExpenseListItem, FixedDeleteScope, FixedExpenseDefinition, FixedExpenseInstance, VariableExpense,
 } from '../types';
+
+const DELETED_MESSAGE: Record<FixedDeleteScope, string> = {
+  OCCURRENCE: 'Ocorrência excluída',
+  FOLLOWING: 'Despesa encerrada',
+  ALL: 'Despesa excluída',
+};
 
 /** Executa uma ação; erros de API já são exibidos pelo interceptor. */
 async function safely(action: () => Promise<unknown>) {
@@ -43,6 +50,7 @@ export function ExpensesPage() {
   const [invoiceVersion, setInvoiceVersion] = useState(0);
   const [editFixed, setEditFixed] = useState<FixedExpenseDefinition | null>(null);
   const [editPurchase, setEditPurchase] = useState<VariableExpense | null>(null);
+  const [deletingFixed, setDeletingFixed] = useState<FixedExpenseInstance | null>(null);
 
   async function reload() {
     await refresh();
@@ -80,9 +88,11 @@ export function ExpensesPage() {
     setEditFixed(definitions.find((d) => d.id === i.fixedExpenseId) ?? null);
   });
 
-  const deleteFixed = (i: FixedExpenseInstance) => confirmDelete(
-    `Excluir "${i.description}"? Os lançamentos de todos os meses serão removidos.`,
-    () => deleteFixedExpense(i.fixedExpenseId));
+  async function removeFixed(i: FixedExpenseInstance, scope: FixedDeleteScope) {
+    await deleteFixedExpense(i.fixedExpenseId, scope, month);
+    notify({ severity: 'info', summary: DELETED_MESSAGE[scope], detail: i.description });
+    await reload();
+  }
 
   const deletePurchase = (p: VariableExpense) => confirmDelete(
     `Excluir "${p.description}"?`, () => deleteVariableExpense(p.id));
@@ -108,7 +118,7 @@ export function ExpensesPage() {
 
       <ExpenseListView
         list={list} loading={loading}
-        onTogglePaid={toggleFixed} onEdit={startEditFixed} onDelete={deleteFixed}
+        onTogglePaid={toggleFixed} onEdit={startEditFixed} onDelete={setDeletingFixed}
         onToggleInvoice={toggleInvoice} onOpenInvoice={() => setInvoiceVisible(true)}
         onNew={() => setNewVisible(true)}
       />
@@ -123,6 +133,8 @@ export function ExpensesPage() {
         onHide={() => setInvoiceVisible(false)}
         onEditPurchase={setEditPurchase} onDeletePurchase={deletePurchase} />
 
+      <FixedDeleteDialog instance={deletingFixed} month={month}
+        onHide={() => setDeletingFixed(null)} onConfirm={removeFixed} />
       <FixedExpenseDialog visible={!!editFixed} editing={editFixed} categories={categories}
         onHide={() => setEditFixed(null)}
         onSave={async (payload) => {

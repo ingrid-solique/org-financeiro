@@ -1,6 +1,7 @@
 import { http } from './http';
 import type {
   CreateFixedExpensePayload,
+  FixedDeleteScope,
   FixedExpenseDefinition,
   FixedExpenseInstance,
 } from '../types';
@@ -25,8 +26,9 @@ export async function updateFixedExpense(
   return data;
 }
 
-export async function deleteFixedExpense(id: number): Promise<void> {
-  await http.delete(`/fixed-expenses/${id}`);
+/** `month` ('YYYY-MM') é o mês da ocorrência escolhida; obrigatório para OCCURRENCE e FOLLOWING. */
+export async function deleteFixedExpense(id: number, scope: FixedDeleteScope, month: string): Promise<void> {
+  await http.delete(`/fixed-expenses/${id}`, { params: { scope, month } });
 }
 
 export async function markInstancePaid(
