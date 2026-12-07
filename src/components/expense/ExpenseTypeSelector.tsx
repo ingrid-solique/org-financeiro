@@ -30,7 +30,7 @@ export function ExpenseTypeSelector({ value, onChange }: ExpenseTypeSelectorProp
             padding: '10px 6px',
             borderRadius: 10,
             border: `2px solid ${value === opt.value ? 'var(--color-primary)' : 'var(--color-border)'}`,
-            background: value === opt.value ? '#f5edfc' : 'var(--color-surface)',
+            background: value === opt.value ? 'var(--color-primary-soft)' : 'var(--color-surface)',
             cursor: 'pointer',
             textAlign: 'center',
             transition: 'all .15s',

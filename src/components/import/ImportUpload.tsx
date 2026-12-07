@@ -11,7 +11,7 @@ export function ImportUpload({ busy, onFile }: ImportUploadProps) {
 
   return (
     <div className="card" style={{ textAlign: 'center', padding: '32px 16px' }}>
-      <i className="pi pi-upload" style={{ fontSize: 32, color: '#c4b5fd', display: 'block', marginBottom: 12 }} />
+      <i className="pi pi-upload" style={{ fontSize: 32, color: 'var(--color-primary-muted)', display: 'block', marginBottom: 12 }} />
       <p style={{ margin: '0 0 4px', fontWeight: 600 }}>Importar a fatura do cartão Nubank</p>
       <p style={{ margin: '0 0 16px', color: 'var(--color-text-soft)', fontSize: 14 }}>
         Escolha o arquivo CSV da fatura. Você revisa tudo antes de gravar.

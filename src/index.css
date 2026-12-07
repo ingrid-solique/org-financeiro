@@ -1,12 +1,16 @@
 :root {
-  --color-primary: #820ad1;
-  --color-primary-dark: #6a0bb0;
-  --color-bg: #f6f6f8;
+  /* Paleta Nexo: Roxo Nexo, Roxo Suave, Carvão, Branco Gelo e Verde Saldo */
+  --color-primary: #7b00c2;
+  --color-primary-dark: #57008a;
+  --color-primary-soft: #f1e3fd;
+  --color-primary-muted: #c08ceb;
+  --color-bg: #f6f7f9;
   --color-surface: #ffffff;
-  --color-text: #1f2430;
-  --color-text-soft: #6b7280;
-  --color-border: #e5e7eb;
-  --color-in: #16a34a;
+  --color-text: #323234;
+  --color-text-soft: #6b6b73;
+  --color-border: #e9eaef;
+  /* Verde Saldo (#568976) um tom mais escuro para texto ter contraste AA */
+  --color-in: #4a7a68;
   --color-out: #dc2626;
   --radius: 14px;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
@@ -25,11 +29,17 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 
 /* Sidebar (desktop) */
 .sidebar { display: none; width: 232px; background: var(--color-surface); border-right: 1px solid var(--color-border); padding: 20px 12px; position: sticky; top: 0; height: 100vh; }
-.sidebar .brand { font-size: 18px; font-weight: 700; color: var(--color-primary); padding: 4px 12px 20px; display: flex; align-items: center; gap: 8px; }
+.sidebar .brand { display: block; padding: 0 8px 16px; }
+.sidebar .brand img { display: block; height: 56px; width: auto; }
+
+/* Faixa com o logo (mobile) */
+.mobile-header { display: flex; align-items: center; height: 48px; padding: 0 16px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 10; }
+.mobile-header a { display: flex; align-items: center; min-height: 44px; }
+.mobile-header img { display: block; height: 28px; width: auto; }
 .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; color: var(--color-text-soft); text-decoration: none; font-weight: 500; margin-bottom: 2px; }
 .nav-item i { font-size: 17px; }
-.nav-item:hover { background: #f1edf9; color: var(--color-primary); }
-.nav-item.active { background: #f1edf9; color: var(--color-primary); font-weight: 600; }
+.nav-item:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+.nav-item.active { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 600; }
 
 /* Bottom nav (mobile) — first mobile */
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h); background: var(--color-surface); border-top: 1px solid var(--color-border); display: flex; justify-content: space-around; z-index: 10; padding-bottom: env(safe-area-inset-bottom); }
@@ -40,6 +50,7 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 @media (min-width: 768px) {
   .sidebar { display: block; }
   .bottom-nav { display: none; }
+  .mobile-header { display: none; }
   .app-content { padding: 28px 32px; }
 }
 
@@ -67,10 +78,10 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 .expense-row .meta { font-size: 13px; color: var(--color-text-soft); margin-top: 2px; }
 .expense-row .amount { font-weight: 700; white-space: nowrap; }
 .expense-row.paid { opacity: 0.62; }
-.category-chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f1edf9; color: var(--color-primary); margin-top: 4px; }
+.category-chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary); margin-top: 4px; }
 
 .empty-state { text-align: center; color: var(--color-text-soft); padding: 48px 16px; }
-.empty-state i { font-size: 36px; display: block; margin-bottom: 12px; color: #c4b5fd; }
+.empty-state i { font-size: 36px; display: block; margin-bottom: 12px; color: var(--color-primary-muted); }
 
 /* Botões da barra de ações nunca quebram o rótulo em duas linhas; no celular, menos espaço lateral para caberem */
 .toolbar .p-button { white-space: nowrap; }

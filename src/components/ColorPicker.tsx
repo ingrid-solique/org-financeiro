@@ -20,7 +20,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
             onClick={() => onChange(c)}
             style={{
               width: 32, height: 32, borderRadius: '50%', background: c, cursor: 'pointer', padding: 0,
-              border: selected ? '3px solid #1f2430' : '2px solid transparent',
+              border: selected ? '3px solid var(--color-text)' : '2px solid transparent',
               outline: selected ? `2px solid ${c}` : 'none', outlineOffset: 2,
             }} />
         );

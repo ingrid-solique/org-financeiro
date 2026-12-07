@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import logoFull from '../assets/brand/nexo-header-completo.png';
+import logoCompact from '../assets/brand/nexo-header-compacto.png';
 
 interface NavEntry {
   to: string;
@@ -57,13 +59,17 @@ export function AppLayout() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <div className="brand">
-          <i className="pi pi-wallet" />
-          Org Financeiro
-        </div>
+        <NavLink to="/" className="brand" aria-label="Nexo, ir para o Dashboard">
+          <img src={logoFull} alt="Nexo Finanças Pessoais" width={144} height={56} />
+        </NavLink>
         <NavItems />
       </aside>
       <main className="app-main">
+        <header className="mobile-header">
+          <NavLink to="/" aria-label="Nexo, ir para o Dashboard">
+            <img src={logoCompact} alt="Nexo" width={75} height={28} />
+          </NavLink>
+        </header>
         <div className="app-content">
           <Outlet />
         </div>

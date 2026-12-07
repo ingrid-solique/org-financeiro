@@ -31,7 +31,7 @@ export function VariableExpenseRow({ expense, onEdit, onDelete }: VariableExpens
             <span style={{
               marginLeft: 8,
               fontSize: 11,
-              background: '#f1edf9',
+              background: 'var(--color-primary-soft)',
               color: 'var(--color-primary)',
               borderRadius: 6,
               padding: '1px 6px',
