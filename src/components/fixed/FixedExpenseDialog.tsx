@@ -3,14 +3,17 @@ import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { Button } from 'primereact/button';
+import { CardField } from '../CardField';
 import { CategoryField } from '../CategoryField';
 import { PaymentMethodField } from '../PaymentMethodField';
 import { METHODS_BY_TYPE } from '../../utils/paymentMethods';
-import type { Category, FixedExpenseDefinition, PaymentMethod } from '../../types';
+import { defaultCard } from '../../utils/cards';
+import type { Category, CreditCard, FixedExpenseDefinition, PaymentMethod } from '../../types';
 
 interface FixedExpenseDialogProps {
   visible: boolean;
   categories: Category[];
+  cards: CreditCard[];
   editing: FixedExpenseDefinition | null;
   onHide: () => void;
   onSave: (payload: {
@@ -20,18 +23,20 @@ interface FixedExpenseDialogProps {
     categoryId: number | null;
     active: boolean;
     paymentMethod: PaymentMethod;
+    cardId: number | null;
   }) => Promise<void>;
 }
 
 const FIELD = { marginTop: 4 } as const;
 
 /** Edição da despesa fixa. Trocar a forma vale para as ocorrências pendentes do mês atual em diante. */
-export function FixedExpenseDialog({ visible, categories, editing, onHide, onSave }: FixedExpenseDialogProps) {
+export function FixedExpenseDialog({ visible, categories, cards, editing, onHide, onSave }: FixedExpenseDialogProps) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number | null>(0);
   const [dueDay, setDueDay] = useState<number | null>(5);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('PIX');
+  const [cardId, setCardId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -41,7 +46,8 @@ export function FixedExpenseDialog({ visible, categories, editing, onHide, onSav
     setDueDay(editing?.dueDay ?? 5);
     setCategoryId(editing?.categoryId ?? null);
     setMethod(editing?.paymentMethod ?? 'PIX');
-  }, [visible, editing]);
+    setCardId(editing?.cardId ?? defaultCard(cards)?.id ?? null);
+  }, [visible, editing, cards]);
 
   async function submit() {
     if (!description.trim() || !amount || !dueDay) return;
@@ -50,6 +56,7 @@ export function FixedExpenseDialog({ visible, categories, editing, onHide, onSav
       await onSave({
         description: description.trim(), amount, dueDay, categoryId,
         active: editing ? editing.active : true, paymentMethod: method,
+        cardId: method === 'CREDIT_CARD' ? cardId : null,
       });
       onHide();
     } finally {
@@ -81,6 +88,7 @@ export function FixedExpenseDialog({ visible, categories, editing, onHide, onSav
             onValueChange={(e) => setDueDay(e.value as number | null)} />
         </div>
         <PaymentMethodField id="fe-method" value={method} options={METHODS_BY_TYPE.FIXED} onChange={setMethod} />
+        {method === 'CREDIT_CARD' && <CardField id="fe-card" cards={cards} value={cardId} onChange={setCardId} />}
         {method === 'CREDIT_CARD' && (
           <small style={{ color: 'var(--color-text-soft)', marginTop: -6 }}>
             No cartão, cada mês entra na fatura e é pago junto com ela.

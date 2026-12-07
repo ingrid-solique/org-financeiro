@@ -7,22 +7,18 @@ import { ExpenseTypeFields } from './ExpenseTypeFields';
 import { PaymentFields } from './PaymentFields';
 import { CategoryField } from '../CategoryField';
 import { PaymentMethodField } from '../PaymentMethodField';
-import { shiftMonth, toIsoDate } from '../../utils/format';
+import { CardField } from '../CardField';
+import { toIsoDate } from '../../utils/format';
+import { closingDayOf, defaultCard, invoiceMonthOf } from '../../utils/cards';
 import { METHODS_BY_TYPE, methodFor } from '../../utils/paymentMethods';
-import type { Category, CreateExpensePayload, ExpenseType, PaymentMethod, Settings } from '../../types';
+import type { Category, CreateExpensePayload, CreditCard, ExpenseType, PaymentMethod } from '../../types';
 
 interface ExpenseDialogProps {
   visible: boolean;
   categories: Category[];
-  settings: Settings | null;
+  cards: CreditCard[];
   onHide: () => void;
   onSave: (payload: CreateExpensePayload) => Promise<void>;
-}
-
-/** Mês da fatura pela regra de fechamento (mesma regra do servidor). */
-function calcPayment(date: Date, closingDay: number) {
-  const base = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  return date.getDate() <= closingDay ? shiftMonth(base, 1) : shiftMonth(base, 2);
 }
 
 function nextMonth(date: Date) {
@@ -31,7 +27,7 @@ function nextMonth(date: Date) {
   return d;
 }
 
-export function ExpenseDialog({ visible, categories, settings, onHide, onSave }: ExpenseDialogProps) {
+export function ExpenseDialog({ visible, categories, cards, onHide, onSave }: ExpenseDialogProps) {
   const [type, setType] = useState<ExpenseType>('UNIQUE');
   const [method, setMethod] = useState<PaymentMethod>('PIX');
   const [date, setDate] = useState<Date>(new Date());
@@ -46,11 +42,12 @@ export function ExpenseDialog({ visible, categories, settings, onHide, onSave }:
   const [equalInstallments, setEqualInstallments] = useState(true);
   const [installmentValues, setInstallmentValues] = useState<number[]>([]);
   const [paymentMonth, setPaymentMonth] = useState('');
+  const [cardId, setCardId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
-  const closingDay = settings?.invoiceClosingDay ?? 25;
+  const closingDay = closingDayOf(cards, cardId);
 
   useEffect(() => {
-    if (visible) setPaymentMonth(calcPayment(date, closingDay));
+    if (visible) setPaymentMonth(invoiceMonthOf(date, closingDay));
   }, [date, closingDay, visible]);
 
   useEffect(() => {
@@ -59,6 +56,8 @@ export function ExpenseDialog({ visible, categories, settings, onHide, onSave }:
     setType('UNIQUE'); setMethod('PIX'); setDate(today); setPaid(true); setFirstDue(nextMonth(today));
     setDescription(''); setAmount(null); setCategoryId(null); setNotes(''); setDueDay(5);
     setInstallments(2); setEqualInstallments(true); setInstallmentValues([]);
+    setCardId(defaultCard(cards)?.id ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
   function changeType(next: ExpenseType) {
@@ -92,6 +91,7 @@ export function ExpenseDialog({ visible, categories, settings, onHide, onSave }:
         paymentMethod: method,
         firstDueDate: method === 'STORE_CREDIT' ? toIsoDate(firstDue) : null,
         paid: type === 'UNIQUE' && !isCard && paid && date <= new Date(),
+        cardId: isCard ? cardId : null,
       });
       onHide();
     } finally {
@@ -113,6 +113,7 @@ export function ExpenseDialog({ visible, categories, settings, onHide, onSave }:
             placeholder="Ex: Supermercado" style={{ marginTop: 4 }} />
         </div>
         <PaymentMethodField id="ed-method" value={method} options={METHODS_BY_TYPE[type]} onChange={setMethod} />
+        {isCard && cards.length > 0 && <CardField id="ed-card" cards={cards} value={cardId} onChange={setCardId} />}
         <ExpenseTypeFields
           type={type}
           amount={amount} onAmountChange={setAmount}

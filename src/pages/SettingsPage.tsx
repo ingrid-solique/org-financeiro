@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Accordion, AccordionTab } from 'primereact/accordion';
 import { ConfirmDialog } from 'primereact/confirmdialog';
-import { InvoiceSettingsForm } from '../components/expense/InvoiceSettingsForm';
+import { CardManager } from '../components/settings/CardManager';
 import { CategoryManager } from '../components/settings/CategoryManager';
 import { ImportBatchesSection } from '../components/settings/ImportBatchesSection';
 import { RegistryManager } from '../components/investment/RegistryManager';
 import { banksApi, holdersApi } from '../api/registries';
-import { getSettings } from '../api/settings';
-import type { Settings } from '../types';
 
 function header(icon: string, title: string, hint: string) {
   return (
@@ -23,10 +21,7 @@ function header(icon: string, title: string, hint: string) {
 
 /** Cadastros e ajustes do app num lugar só. Cada seção carrega seus dados quando abre. */
 export function SettingsPage() {
-  const [settings, setSettings] = useState<Settings | null>(null);
   const [open, setOpen] = useState<number[]>([]);
-
-  useEffect(() => { getSettings().then(setSettings).catch(() => { /* interceptor */ }); }, []);
 
   return (
     <section>
@@ -35,8 +30,8 @@ export function SettingsPage() {
       <p className="page-sub">Cadastros e ajustes usados nas despesas e nos investimentos.</p>
       <Accordion multiple activeIndex={open} className="settings-sections"
         onTabChange={(e) => setOpen(Array.isArray(e.index) ? e.index : [e.index])}>
-        <AccordionTab header={header('pi pi-credit-card', 'Cartão de crédito', 'Fechamento e vencimento da fatura')}>
-          <InvoiceSettingsForm settings={settings} onSaved={setSettings} />
+        <AccordionTab header={header('pi pi-credit-card', 'Cartões', 'Fatura, fechamento e vencimento de cada cartão')}>
+          {open.includes(0) && <CardManager />}
         </AccordionTab>
         <AccordionTab header={header('pi pi-tags', 'Categorias', 'Usadas nas despesas')}>
           {open.includes(1) && <CategoryManager />}

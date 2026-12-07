@@ -25,7 +25,7 @@ export function ImportHistory({ batches, onUndo, title = 'Importações anterior
           <div key={batch.id} className="expense-row">
             <div className="info">
               <div className="desc">{batch.fileName}</div>
-              <div className="meta">{when(batch.importedAt)} · {batch.rowCount} compras</div>
+              <div className="meta">{when(batch.importedAt)} · {batch.rowCount} compras{batch.cardName ? ` · ${batch.cardName}` : ''}</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span className="amount">{money(batch.total)}</span>

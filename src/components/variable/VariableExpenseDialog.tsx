@@ -4,17 +4,19 @@ import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { DateField } from '../DateField';
 import { Button } from 'primereact/button';
+import { CardField } from '../CardField';
 import { CategoryField } from '../CategoryField';
 import { PaymentMethodField } from '../PaymentMethodField';
 import { PaymentMonthField } from '../PaymentMonthField';
-import { fromIsoDate, shiftMonth, toIsoDate } from '../../utils/format';
-import type { Category, CreateVariableExpensePayload, PaymentMethod, Settings, VariableExpense } from '../../types';
+import { fromIsoDate, toIsoDate } from '../../utils/format';
+import { closingDayOf, defaultCard, invoiceMonthOf } from '../../utils/cards';
+import type { Category, CreateVariableExpensePayload, CreditCard, PaymentMethod, VariableExpense } from '../../types';
 
 interface VariableExpenseDialogProps {
   visible: boolean;
   editing: VariableExpense | null;
   categories: Category[];
-  settings: Settings | null;
+  cards: CreditCard[];
   onHide: () => void;
   onSave: (payload: CreateVariableExpensePayload) => Promise<void>;
 }
@@ -22,13 +24,8 @@ interface VariableExpenseDialogProps {
 const ALL_METHODS: PaymentMethod[] = ['PIX', 'CASH', 'CREDIT_CARD', 'STORE_CREDIT'];
 const FIELD = { marginTop: 4 } as const;
 
-function calcPaymentMonth(date: Date, closingDay: number): string {
-  const base = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  return date.getDate() <= closingDay ? shiftMonth(base, 1) : shiftMonth(base, 2);
-}
-
 /** Edição de compra ou parcela: no cartão ajusta o mês da fatura; fora dele, o vencimento. */
-export function VariableExpenseDialog({ visible, editing, categories, settings, onHide, onSave }: VariableExpenseDialogProps) {
+export function VariableExpenseDialog({ visible, editing, categories, cards, onHide, onSave }: VariableExpenseDialogProps) {
   const [date, setDate] = useState<Date>(new Date());
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number | null>(null);
@@ -38,7 +35,8 @@ export function VariableExpenseDialog({ visible, editing, categories, settings, 
   const [dueDate, setDueDate] = useState<Date>(new Date());
   const [paymentMonth, setPaymentMonth] = useState('');
   const [saving, setSaving] = useState(false);
-  const closingDay = settings?.invoiceClosingDay ?? 25;
+  const [cardId, setCardId] = useState<number | null>(null);
+  const closingDay = closingDayOf(cards, cardId);
 
   useEffect(() => {
     if (!visible || !editing) return;
@@ -50,12 +48,19 @@ export function VariableExpenseDialog({ visible, editing, categories, settings, 
     setMethod(editing.paymentMethod);
     setDueDate(fromIsoDate(editing.dueDate ?? editing.date));
     setPaymentMonth(editing.paymentMonth);
-  }, [visible, editing]);
+    setCardId(editing.cardId ?? defaultCard(cards)?.id ?? null);
+  }, [visible, editing, cards]);
 
   function changeMethod(next: PaymentMethod) {
     // ao passar para o cartão, a fatura volta a ser calculada pela data da compra
-    if (next === 'CREDIT_CARD' && method !== 'CREDIT_CARD') setPaymentMonth(calcPaymentMonth(date, closingDay));
+    if (next === 'CREDIT_CARD' && method !== 'CREDIT_CARD') setPaymentMonth(invoiceMonthOf(date, closingDay));
     setMethod(next);
+  }
+
+  function changeCard(next: number) {
+    // trocar de cartão recalcula a fatura pelo fechamento do novo cartão
+    if (next !== cardId) setPaymentMonth(invoiceMonthOf(date, closingDayOf(cards, next)));
+    setCardId(next);
   }
 
   const isCard = method === 'CREDIT_CARD';
@@ -72,6 +77,7 @@ export function VariableExpenseDialog({ visible, editing, categories, settings, 
         notes: editing?.notes ?? null,
         paymentMethod: method,
         dueDate: isCard ? null : toIsoDate(dueDate),
+        cardId: isCard ? cardId : null,
       });
       onHide();
     } finally {
@@ -101,6 +107,7 @@ export function VariableExpenseDialog({ visible, editing, categories, settings, 
           <label htmlFor="ve-date">Data da compra</label>
           <DateField id="ve-date" value={date} style={FIELD} onChange={(d) => d && setDate(d)} />
         </div>
+        {isCard && <CardField id="ve-card" cards={cards} value={cardId} onChange={changeCard} />}
         {isCard ? (
           <PaymentMonthField id="ve-pay" label="Mês da fatura" closingDay={closingDay}
             value={paymentMonth} onChange={setPaymentMonth} />

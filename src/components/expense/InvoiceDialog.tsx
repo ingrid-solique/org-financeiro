@@ -11,6 +11,8 @@ interface InvoiceDialogProps {
   visible: boolean;
   /** Mês de pagamento (YYYY-MM) da fatura. */
   month: string;
+  /** Cartão da fatura; null = cartão padrão. */
+  cardId: number | null;
   /** Muda a cada alteração feita fora do dialog, para recarregar a fatura. */
   version: number;
   onHide: () => void;
@@ -21,22 +23,22 @@ interface InvoiceDialogProps {
 }
 
 export function InvoiceDialog({
-  visible, month, version, onHide, onEditPurchase, onDeletePurchase, onEditFixed, onDeleteFixed,
+  visible, month, cardId, version, onHide, onEditPurchase, onDeletePurchase, onEditFixed, onDeleteFixed,
 }: InvoiceDialogProps) {
   const [invoice, setInvoice] = useState<CardInvoice | null>(null);
 
   useEffect(() => {
     if (!visible) { setInvoice(null); return; }
     let cancelled = false;
-    getCardInvoice(month)
+    getCardInvoice(month, cardId)
       .then((data) => { if (!cancelled) setInvoice(data); })
       .catch(() => { /* o interceptor já mostrou o erro */ });
     return () => { cancelled = true; };
-  }, [visible, month, version]);
+  }, [visible, month, cardId, version]);
 
   return (
     <Dialog
-      header={`Fatura do cartão · ${monthLabel(month)}`}
+      header={`Fatura${invoice?.cardName ? ` ${invoice.cardName}` : ''} · ${monthLabel(month)}`}
       visible={visible}
       onHide={onHide}
       style={{ width: 'min(560px, 96vw)' }}

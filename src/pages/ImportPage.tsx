@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
+import { CardField } from '../components/CardField';
 import { CategoryQuickAdd } from '../components/CategoryQuickAdd';
 import { PaymentMonthField } from '../components/PaymentMonthField';
 import { ImportRowCard } from '../components/import/ImportRowCard';
@@ -12,9 +13,11 @@ import { notify } from '../components/ToastHost';
 import { useImportReview } from '../hooks/useImportReview';
 import { confirmImport, deleteImport, listImports, previewNubankCsv } from '../api/imports';
 import { listCategories } from '../api/categories';
+import { listCards } from '../api/cards';
+import { defaultCard } from '../utils/cards';
 import { sortCategories } from '../utils/categories';
 import { money } from '../utils/format';
-import type { Category, ImportBatch, ImportPreview } from '../types';
+import type { Category, CreditCard, ImportBatch, ImportPreview } from '../types';
 
 export function ImportPage() {
   const navigate = useNavigate();
@@ -23,13 +26,17 @@ export function ImportPage() {
   const [saving, setSaving] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [batches, setBatches] = useState<ImportBatch[]>([]);
+  const [cards, setCards] = useState<CreditCard[]>([]);
+  const [cardId, setCardId] = useState<number | null>(null);
   const [quickAdd, setQuickAdd] = useState(false);
   const review = useImportReview(preview);
 
   const loadSide = useCallback(async () => {
     try {
-      const [cats, history] = await Promise.all([listCategories(), listImports()]);
+      const [cats, history, cardList] = await Promise.all([listCategories(), listImports(), listCards()]);
       setCategories(cats);
+      setCards(cardList);
+      setCardId((current) => current ?? defaultCard(cardList)?.id ?? null);
       setBatches(history);
     } catch { /* o interceptor já mostrou o erro */ }
   }, []);
@@ -38,7 +45,7 @@ export function ImportPage() {
 
   async function readFile(file: File) {
     setReading(true);
-    try { setPreview(await previewNubankCsv(file)); }
+    try { setPreview(await previewNubankCsv(file, cardId)); }
     catch { /* o interceptor já mostrou o erro */ }
     finally { setReading(false); }
   }
@@ -47,7 +54,7 @@ export function ImportPage() {
     if (!preview) return;
     setSaving(true);
     try {
-      const result = await confirmImport(preview.fileName, review.buildRows());
+      const result = await confirmImport(preview.fileName, review.buildRows(), cardId);
       if (result.imported === 0) {
         notify({ severity: 'info', summary: 'Nada novo para importar', detail: 'Todas as compras já tinham sido importadas.' });
         return;
@@ -75,6 +82,7 @@ export function ImportPage() {
 
   const canConfirm = review.includedCount > 0 && !!review.paymentMonth && !saving;
   const sortedCategories = sortCategories(categories);
+  const cardName = cards.length > 1 ? cards.find((c) => c.id === cardId)?.name : null;
 
   return (
     <section>
@@ -86,6 +94,11 @@ export function ImportPage() {
 
       {!preview ? (
         <>
+          {cards.length > 1 && (
+            <div className="card" style={{ marginBottom: 16 }}>
+              <CardField id="imp-card" cards={cards} value={cardId} onChange={setCardId} />
+            </div>
+          )}
           <ImportUpload busy={reading} onFile={readFile} />
           <ImportHistory batches={batches} onUndo={undo} />
         </>
@@ -106,7 +119,7 @@ export function ImportPage() {
 
           <div className="card" style={{ marginBottom: 16 }}>
             <PaymentMonthField id="imp-pay" label="Mês de pagamento da fatura" value={review.paymentMonth}
-              hint="Sugerido pela data no nome do arquivo. Vale para todas as compras." onChange={review.setPaymentMonth} />
+              hint={`${cardName ? `Cartão ${cardName}. ` : ''}Sugerido pela data no nome do arquivo. Vale para todas as compras.`} onChange={review.setPaymentMonth} />
           </div>
 
           <div className="toolbar" style={{ marginBottom: 10 }}>

@@ -18,7 +18,7 @@ export function InvoiceRow({ item, onTogglePaid, onOpen }: InvoiceRowProps) {
     <div className={`expense-row ${item.paid ? 'paid' : ''}`}>
       <div className="info">
         <div className="desc">
-          <i className="pi pi-credit-card" style={{ marginRight: 8, color: 'var(--color-primary)' }} />
+          <i className="pi pi-credit-card" style={{ marginRight: 8, color: item.cardColor ?? 'var(--color-primary)' }} />
           {item.description}
         </div>
         <div className="meta">
@@ -39,14 +39,14 @@ export function InvoiceRow({ item, onTogglePaid, onOpen }: InvoiceRowProps) {
           offIcon="pi pi-clock"
           checked={item.paid}
           onChange={() => onTogglePaid(item)}
-          aria-label={`Marcar fatura do cartão como ${item.paid ? 'não paga' : 'paga'}`}
+          aria-label={`Marcar ${item.description} como ${item.paid ? 'não paga' : 'paga'}`}
         />
         <Button
           icon="pi pi-list"
           text
           rounded
           size="small"
-          aria-label="Ver compras da fatura"
+          aria-label={`Ver compras da ${item.description}`}
           onClick={() => onOpen(item)}
           style={{ color: 'var(--color-primary)' }}
         />

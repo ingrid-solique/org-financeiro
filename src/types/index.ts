@@ -24,6 +24,7 @@ export interface FixedExpenseDefinition {
   /** Último mês com ocorrência; null = sem fim. */
   endMonth: string | null;
   paymentMethod: PaymentMethod;
+  cardId: number | null;
 }
 
 /** Exclusão de despesa fixa: só a ocorrência, dela em diante (mantém histórico) ou tudo. */
@@ -51,6 +52,7 @@ export interface CreateFixedExpensePayload {
   dueDay: number;
   categoryId: number | null;
   paymentMethod?: PaymentMethod;
+  cardId?: number | null;
 }
 
 // ---- Variable Expenses (compras de cartão) ----
@@ -75,6 +77,8 @@ export interface VariableExpense {
   paymentMethod: PaymentMethod;
   /** Vencimento fora do cartão; null no cartão. */
   dueDate: string | null;
+  /** Cartão da compra (só no cartão). */
+  cardId: number | null;
 }
 
 export interface CreateVariableExpensePayload {
@@ -88,6 +92,8 @@ export interface CreateVariableExpensePayload {
   notes: string | null;
   paymentMethod?: PaymentMethod;
   dueDate?: string | null;
+  /** Cartão (só no cartão); vazio = padrão. */
+  cardId?: number | null;
 }
 
 // ---- Settings ----
@@ -118,6 +124,8 @@ export interface CreateExpensePayload {
   firstDueDate: string | null;
   /** Única fora do cartão já paga. */
   paid: boolean;
+  /** Cartão (compra ou fixa no cartão); vazio = padrão. */
+  cardId: number | null;
 }
 
 // ---- Lista unificada do mês ----
@@ -142,6 +150,9 @@ export interface ExpenseListItem {
   paymentMethod: PaymentMethod;
   /** Parcela do crediário, ex.: '2/5'. */
   installmentInfo: string | null;
+  /** Cartão da fatura (só em CARD_INVOICE). */
+  cardId: number | null;
+  cardColor: string | null;
 }
 
 export interface ExpenseList {
@@ -161,6 +172,9 @@ export interface CategoryTotal {
 }
 
 export interface CardInvoice {
+  cardId: number;
+  cardName: string;
+  cardColor: string;
   month: string;
   dueDate: string;
   total: number;
@@ -231,6 +245,8 @@ export interface ImportBatch {
   importedAt: string;
   rowCount: number;
   total: number;
+  cardId: number | null;
+  cardName: string | null;
 }
 
 // ---- Investimentos (renda fixa): título + movimentações ----
@@ -414,4 +430,28 @@ export interface Dashboard {
   byCategory: CategoryTotal[];
   /** O que é pago no mês (visão de caixa): igual ao total da tela de Despesas, em qualquer visão. */
   paymentsTotal: number;
+}
+
+// ---- Cartões de crédito ----
+/** Cada cartão tem a própria fatura, com fechamento e vencimento próprios. */
+export interface CreditCard {
+  id: number;
+  name: string;
+  holderId: number | null;
+  holderName: string | null;
+  closingDay: number;
+  dueDay: number;
+  color: string;
+  defaultCard: boolean;
+  /** Compras + despesas fixas ligadas ao cartão. */
+  inUse: number;
+}
+
+export interface CardValues {
+  name: string;
+  holderId: number | null;
+  closingDay: number;
+  dueDay: number;
+  color: string;
+  defaultCard: boolean;
 }

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getExpenseList } from '../api/expenseList';
 import { listCategories } from '../api/categories';
-import { getSettings } from '../api/settings';
-import type { Category, ExpenseList, Settings } from '../types';
+import { listCards } from '../api/cards';
+import type { Category, CreditCard, ExpenseList } from '../types';
 
-/** Carrega a lista única do mês + categorias + configurações da fatura. */
+/** Carrega a lista única do mês + categorias + cartões (fechamento e vencimento de cada fatura). */
 export function useExpenseList(month: string) {
   const [list, setList] = useState<ExpenseList | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [cards, setCards] = useState<CreditCard[]>([]);
   const [loading, setLoading] = useState(true);
   const lastRequest = useRef(0);
 
@@ -16,15 +16,11 @@ export function useExpenseList(month: string) {
     const request = ++lastRequest.current;
     if (showLoading) setLoading(true);
     try {
-      const [items, cats, cfg] = await Promise.all([
-        getExpenseList(month),
-        listCategories(),
-        getSettings(),
-      ]);
+      const [items, cats, cardList] = await Promise.all([getExpenseList(month), listCategories(), listCards()]);
       if (request !== lastRequest.current) return; // resposta de um mês já trocado
       setList(items);
       setCategories(cats);
-      setSettings(cfg);
+      setCards(cardList);
     } catch {
       /* o interceptor já mostrou o erro */
     } finally {
@@ -35,6 +31,5 @@ export function useExpenseList(month: string) {
   useEffect(() => { load(true); }, [load]);
 
   const refresh = useCallback(() => load(false), [load]);
-
-  return { list, categories, settings, loading, refresh };
+  return { list, categories, cards, loading, refresh };
 }
