@@ -12,6 +12,8 @@
   /* Verde Saldo (#568976) um tom mais escuro para texto ter contraste AA */
   --color-in: #4a7a68;
   --color-out: #dc2626;
+  /* perto do limite do orçamento (barra); não é cor de texto */
+  --color-warning: #d97706;
   --radius: 14px;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   --nav-h: 64px;
@@ -143,3 +145,17 @@ body { background: var(--color-bg); color: var(--color-text); font-size: 15px; }
 /* Cartão da aplicação: detalhes em 1 coluna no celular e 2 quando há espaço */
 .investment-details { display: grid; grid-template-columns: 1fr; column-gap: 24px; row-gap: 2px; margin-top: 8px; font-size: 13px; color: var(--color-text-soft); }
 @media (min-width: 560px) { .investment-details { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Orçamento ---------- */
+.budget-row { flex-direction: column; align-items: stretch; gap: 8px; }
+.budget-row .info { flex: 1 1 auto; }
+.budget-row:not(.budget-row-button) { flex-direction: row; align-items: center; }
+.budget-row-button { width: 100%; min-width: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+.budget-row-button:hover { border-color: var(--color-primary-muted); }
+.budget-row-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.budget-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; row-gap: 2px; min-width: 0; }
+.budget-line .desc { flex: 1 1 auto; }
+.budget-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.budget-of { font-size: 13px; color: var(--color-text-soft); white-space: nowrap; margin-left: auto; }
+.budget-of strong { color: var(--color-text); font-size: 15px; }
+.budget-section-title { font-size: 13px; font-weight: 600; color: var(--color-text-soft); margin: 20px 0 8px; }

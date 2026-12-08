@@ -455,3 +455,45 @@ export interface CardValues {
   color: string;
   defaultCard: boolean;
 }
+
+/** Uma categoria no orçamento do mês (caixa). budget null = sem orçamento; categoryId null = sem categoria. */
+export interface BudgetItem {
+  categoryId: number | null;
+  categoryName: string;
+  categoryColor: string;
+  budget: number | null;
+  spent: number;
+  /** budget - spent; negativo quando passou. */
+  remaining: number | null;
+}
+
+export interface BudgetTotals {
+  budgeted: number;
+  spentBudgeted: number;
+  /** Orçado - gasto nas categorias orçadas. */
+  available: number;
+  spentUnbudgeted: number;
+  expectedIncome: number;
+  /** Receitas previstas - orçamento (ou o gasto, se passou) - gasto fora do orçamento. */
+  projectedLeftover: number;
+}
+
+export interface BudgetMonth {
+  month: string;
+  items: BudgetItem[];
+  totals: BudgetTotals;
+}
+
+export interface BudgetSuggestion {
+  categoryId: number;
+  categoryName: string;
+  categoryColor: string;
+  amount: number;
+}
+
+export interface BudgetSuggestions {
+  month: string;
+  /** Quantos dos 3 meses anteriores tinham despesas (base da média). */
+  basedOnMonths: number;
+  items: BudgetSuggestion[];
+}
