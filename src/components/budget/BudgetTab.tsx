@@ -6,10 +6,11 @@ import { BudgetEditDialog } from './BudgetEditDialog';
 import { BudgetRow } from './BudgetRow';
 import { BudgetSuggestionDialog } from './BudgetSuggestionDialog';
 import { BudgetSummary } from './BudgetSummary';
+import { UncategorizedDialog } from './UncategorizedDialog';
 import { useBudget } from '../../hooks/useBudget';
-import { applyBudget, setBudget } from '../../api/budgets';
+import { applyBudget, categorizeExpenses, setBudget } from '../../api/budgets';
 import { usedPercent } from '../../utils/budget';
-import type { BudgetItem } from '../../types';
+import type { BudgetItem, ExpenseKind } from '../../types';
 
 interface BudgetTabProps {
   month: string;
@@ -21,6 +22,7 @@ export function BudgetTab({ month, onMonthChange }: BudgetTabProps) {
   const { budget, loading, replace } = useBudget(month);
   const [editing, setEditing] = useState<BudgetItem | null>(null);
   const [suggesting, setSuggesting] = useState(false);
+  const [categorizing, setCategorizing] = useState(false);
   const items = budget?.items ?? [];
   // as mais apertadas primeiro; sem orçamento pelo que já foi gasto
   const budgeted = items.filter((i) => i.budget != null)
@@ -39,7 +41,13 @@ export function BudgetTab({ month, onMonthChange }: BudgetTabProps) {
     notify({ severity: 'success', summary: 'Orçamento aplicado', detail: `${values.length} categorias` });
   }
 
+  async function categorize(values: { kind: ExpenseKind; id: number; categoryId: number }[]) {
+    replace(await categorizeExpenses(month, values));
+    notify({ severity: 'success', summary: 'Despesas categorizadas', detail: `${values.length} ${values.length === 1 ? 'despesa' : 'despesas'}` });
+  }
+
   const hideSuggestions = useCallback(() => setSuggesting(false), []);
+  const hideCategorizing = useCallback(() => setCategorizing(false), []);
   const edit = (item: BudgetItem) => setEditing(item);
 
   return (
@@ -67,7 +75,7 @@ export function BudgetTab({ month, onMonthChange }: BudgetTabProps) {
           <div className="row-list">
             {unbudgeted.map((item) => (
               <BudgetRow key={item.categoryId ?? 'none'} item={item}
-                onEdit={item.categoryId == null ? undefined : edit} />
+                onEdit={item.categoryId == null ? () => setCategorizing(true) : edit} />
             ))}
           </div>
         </>
@@ -76,6 +84,7 @@ export function BudgetTab({ month, onMonthChange }: BudgetTabProps) {
       <BudgetEditDialog item={editing} month={month} onHide={() => setEditing(null)} onSave={save} />
       <BudgetSuggestionDialog visible={suggesting} month={month} current={items}
         onHide={hideSuggestions} onApply={apply} />
+      <UncategorizedDialog visible={categorizing} month={month} onHide={hideCategorizing} onSave={categorize} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { http } from './http';
-import type { BudgetMonth, BudgetSuggestions } from '../types';
+import type { BudgetMonth, BudgetSuggestions, ExpenseKind, UncategorizedItem } from '../types';
 
 /** Orçado x gasto de cada categoria no mês (visão de caixa). */
 export async function getBudget(month: string): Promise<BudgetMonth> {
@@ -27,5 +27,19 @@ export async function applyBudget(
   month: string, items: { categoryId: number; amount: number }[],
 ): Promise<BudgetMonth> {
   const { data } = await http.post<BudgetMonth>('/budgets/apply', { items }, { params: { month } });
+  return data;
+}
+
+/** Despesas sem categoria que entram no caixa do mês. */
+export async function getUncategorized(month: string): Promise<UncategorizedItem[]> {
+  const { data } = await http.get<UncategorizedItem[]>('/budgets/uncategorized', { params: { month } });
+  return data;
+}
+
+/** Categoriza várias despesas; devolve o orçamento do mês atualizado. */
+export async function categorizeExpenses(
+  month: string, items: { kind: ExpenseKind; id: number; categoryId: number }[],
+): Promise<BudgetMonth> {
+  const { data } = await http.post<BudgetMonth>('/budgets/uncategorized/categorize', { items }, { params: { month } });
   return data;
 }

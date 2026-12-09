@@ -6,7 +6,7 @@ import type { BudgetItem } from '../../types';
 
 interface BudgetRowProps {
   item: BudgetItem;
-  /** Ausente para "Sem categoria", que não pode ser orçada. */
+  /** Em "Sem categoria" (que não pode ser orçada) abre a categorização das despesas. */
   onEdit?: (item: BudgetItem) => void;
 }
 
@@ -28,8 +28,13 @@ export function BudgetRow({ item, onEdit }: BudgetRowProps) {
           <div className="meta">{item.spent ? `Gasto ${money(item.spent)}` : 'Nada gasto neste mês'}</div>
         </div>
         {onEdit && (
-          <Button label="Definir" icon="pi pi-plus" text size="small" onClick={() => onEdit(item)}
-            aria-label={`Definir orçamento de ${item.categoryName}`} />
+          item.categoryId == null ? (
+            <Button label="Categorizar" icon="pi pi-tags" text size="small" onClick={() => onEdit(item)}
+              aria-label="Categorizar despesas sem categoria" />
+          ) : (
+            <Button label="Definir" icon="pi pi-plus" text size="small" onClick={() => onEdit(item)}
+              aria-label={`Definir orçamento de ${item.categoryName}`} />
+          )
         )}
       </div>
     );

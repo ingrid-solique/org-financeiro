@@ -497,3 +497,19 @@ export interface BudgetSuggestions {
   basedOnMonths: number;
   items: BudgetSuggestion[];
 }
+
+/** Origem da despesa: compra/parcela ou despesa fixa (a categoria da fixa vale para todos os meses). */
+export type ExpenseKind = 'PURCHASE' | 'FIXED';
+
+/** Despesa sem categoria no caixa do mês. id é da compra ou da despesa fixa. */
+export interface UncategorizedItem {
+  kind: ExpenseKind;
+  id: number;
+  description: string;
+  amount: number;
+  /** Data da compra ou vencimento da fixa no mês. */
+  date: string;
+  paymentMethod: PaymentMethod;
+  cardName: string | null;
+  installmentInfo: string | null;
+}
